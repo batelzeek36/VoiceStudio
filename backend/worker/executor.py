@@ -135,6 +135,7 @@ class TaskExecutor:
                 "tts": self._run_tts,
                 "clone": self._run_tts,
                 "audiobook": self._run_audiobook,
+                "convert": self._run_convert,
                 "batch_segments": self._run_dub_segments,
                 "dub_segments": self._run_dub_segments,
             }.get(operation)
@@ -422,6 +423,100 @@ class TaskExecutor:
         )
         await report.progress(1.0, "done")
         return {"meta": meta, "payload": payload}
+
+    async def _run_convert(self, assignment, params: dict, report: "_Reporters") -> dict:
+        """Delivery-keeping voice conversion: the source clip's own timing and
+        pitch contour, re-voiced by an RVC model installed on this worker.
+
+        The source clip and the target voice's reference sample arrive as
+        materialized inputs; the model is named by the assignment's model id
+        (``rvc:<name>``), which the scheduler only matches to a worker that
+        advertised it. See ``services/rvc_convert.py``.
+        """
+        from services import rvc_convert  # noqa: PLC0415
+
+        def failure(code: str, message: str, hint: str, error_class=ErrorClass.TERMINAL):
+            return TaskFailure(WorkerError(
+                error_class=error_class, code=code, message=message, hint=hint,
+            ))
+
+        source = str(params.get("source_audio") or "")
+        if not source or not os.path.isfile(source):
+            raise failure(
+                "INVALID_TASK_PARAMS", "The conversion task carried no source clip.",
+                "Add the clip again and retry.",
+            )
+        try:
+            model = rvc_convert.model_name(
+                assignment.model_id or str(params.get("model") or "")
+            )
+        except rvc_convert.RvcError as exc:
+            raise failure(exc.code, str(exc), "Pick the voice again and retry.") from exc
+        reference = str(params.get("ref_audio") or "") or None
+        pitch = params.get("pitch")
+        pitch = None if pitch is None else float(pitch)
+
+        _, run_budget = _budgets(assignment)
+        await report.progress(0.05, "converting")
+        import shutil  # noqa: PLC0415
+        import tempfile  # noqa: PLC0415
+
+        work = tempfile.mkdtemp(prefix="rvc-out-")
+        output = os.path.join(work, "converted.wav")
+        try:
+            try:
+                info = await self._bounded_thread(
+                    self._convert_rvc,
+                    dict(source=source, output=output, model=model, reference=reference,
+                         pitch=pitch, timeout=run_budget),
+                    timeout=run_budget,
+                    code="EXECUTION_TIMEOUT",
+                    what="Voice conversion",
+                )
+            except rvc_convert.RvcError as exc:
+                capability = exc.code in ("MODEL_MISSING", "RVC_UNAVAILABLE")
+                raise failure(
+                    exc.code, str(exc),
+                    "Use a worker that has this voice installed." if capability
+                    else "Try again; if it repeats, check the worker's RVC setup.",
+                    ErrorClass.CAPABILITY if capability else ErrorClass.TERMINAL,
+                ) from exc
+            await report.progress(0.9, "encoding")
+            payload, meta = await self._bounded_thread(
+                self._encode_file,
+                output,
+                params,
+                timeout=run_budget,
+                code="EXECUTION_TIMEOUT",
+                what="Encoding",
+            )
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        if info.get("pitch") is not None:
+            meta["transpose_semitones"] = info["pitch"]
+        await report.progress(1.0, "done")
+        return {"meta": meta, "payload": payload}
+
+    @staticmethod
+    def _convert_rvc(job: dict) -> dict:
+        from services import rvc_convert  # noqa: PLC0415
+
+        return rvc_convert.convert(**job)
+
+    @classmethod
+    def _encode_file(cls, path: str, params: dict) -> tuple[bytes, dict]:
+        """Read a rendered WAV and encode it like an engine's output (marked)."""
+        import soundfile as sf  # noqa: PLC0415
+
+        data, sample_rate = sf.read(path, dtype="float32", always_2d=False)
+        audio = data
+        try:
+            import torch  # noqa: PLC0415
+
+            audio = torch.from_numpy(data)
+        except Exception:  # noqa: BLE001 - a torch-less worker still encodes
+            pass
+        return cls._encode(audio, {**params, "sample_rate": int(sample_rate)})
 
     async def _run_audiobook(self, assignment, params: dict, report: "_Reporters") -> dict:
         """Render one chapter as one leased unit, matching local longform assembly."""

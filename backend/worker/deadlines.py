@@ -68,6 +68,7 @@ class Operation(str, enum.Enum):
     DICTATION = "dictation"
     TTS = "tts"
     CLONE = "clone"
+    CONVERT = "convert"
     ASR = "asr"
     DUB = "dub"
     BATCH_SEGMENTS = "batch_segments"
@@ -90,6 +91,8 @@ _PROFILE: dict[Operation, tuple[float, int]] = {
     Operation.ASR: (2.0, 75),
     Operation.TTS: (1.0, 75),
     Operation.CLONE: (2.0, 75),
+    # RVC on a CPU-only worker runs near real time; scaled on the clip length.
+    Operation.CONVERT: (4.0, 75),
     Operation.DUB: (12.0, 90),
     Operation.BATCH_SEGMENTS: (12.0, 90),
     Operation.AUDIOBOOK: (24.0, 90),

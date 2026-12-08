@@ -183,6 +183,17 @@ def discover(*, include_unavailable: bool = False) -> list[dict]:
                 or (gpu_compat and gpu_compat <= _CPU_ONLY),
             }
         )
+    # Delivery-keeping voice conversion: one capability per RVC voice model
+    # this worker's owner installed (services/rvc_convert.py). Empty unless
+    # the worker opted in, so other workers advertise nothing new.
+    try:
+        from services import rvc_convert  # noqa: PLC0415
+
+        discovered.extend(
+            rvc_convert.capabilities(backend=family, free_memory_bytes=free_bytes)
+        )
+    except Exception:
+        logger.exception("RVC capability discovery failed")
     return discovered
 
 
