@@ -2374,7 +2374,14 @@
     "converting": "Konwertowanie…",
     "transcript": "Co usłyszano",
     "result_kicker": "Skonwertowane nagranie",
-    "need_source_and_voice": "Najpierw dodaj klip źródłowy i wybierz głos docelowy."
+    "need_source_and_voice": "Najpierw dodaj klip źródłowy i wybierz głos docelowy.",
+    "keep_delivery": "Zachowaj mój sposób mówienia (RVC)",
+    "keep_delivery_hint": "Zachowuje tempo, wysokość głosu i emocje, a zmienia tylko głos. Działa na {{target}}.",
+    "keep_delivery_training": "Model w trakcie trenowania: {{target}} nie ma jeszcze modelu tego głosu, więc Konwersja czyta słowa od nowa.",
+    "keep_delivery_needs_worker": "Zachowanie sposobu mówienia działa na serwerze GPU z modelem tego głosu. Wybierz go w menu Obliczenia.",
+    "keep_delivery_no_model": "Tylko głosy z wytrenowanym modelem mogą zachować Twój sposób mówienia. Ten czyta słowa od nowa.",
+    "model_training": "model w trakcie trenowania",
+    "keeps_delivery": "zachowuje sposób mówienia"
   },
   "glossary": {
     "title": "Glosariusz",

@@ -2370,7 +2370,14 @@
     "converting": "轉換中…",
     "transcript": "辨識到的內容",
     "result_kicker": "轉換後的音訊",
-    "need_source_and_voice": "請先加入來源音訊並選擇目標聲音。"
+    "need_source_and_voice": "請先加入來源音訊並選擇目標聲音。",
+    "keep_delivery": "保留我的表達方式 (RVC)",
+    "keep_delivery_hint": "保留你的節奏、音高和情感，只改變音色。在 {{target}} 上執行。",
+    "keep_delivery_training": "模型訓練中：{{target}} 還沒有這個聲音的模型，所以轉換會重新朗讀文字。",
+    "keep_delivery_needs_worker": "保留表達方式需要在擁有該聲音模型的 GPU 工作機上執行。請在運算選單中選擇它。",
+    "keep_delivery_no_model": "只有已訓練模型的聲音才能保留你的表達方式。這個聲音會重新朗讀文字。",
+    "model_training": "模型訓練中",
+    "keeps_delivery": "保留表達方式"
   },
   "glossary": {
     "title": "詞彙表",

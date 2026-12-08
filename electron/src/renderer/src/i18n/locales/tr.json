@@ -2370,7 +2370,14 @@
     "converting": "Dönüştürülüyor…",
     "transcript": "Duyulan metin",
     "result_kicker": "Dönüştürülen kayıt",
-    "need_source_and_voice": "Önce bir kaynak klip ekleyin ve hedef ses seçin."
+    "need_source_and_voice": "Önce bir kaynak klip ekleyin ve hedef ses seçin.",
+    "keep_delivery": "Konuşma tarzımı koru (RVC)",
+    "keep_delivery_hint": "Zamanlamanı, perdeni ve duygunu korur, yalnızca sesi değiştirir. {{target}} üzerinde çalışır.",
+    "keep_delivery_training": "Model eğitiliyor: {{target}} bu sesin modeline henüz sahip değil, bu yüzden Dönüştür kelimeleri yeniden okur.",
+    "keep_delivery_needs_worker": "Konuşma tarzını korumak, bu sesin modeline sahip bir GPU çalışanında çalışır. Hesaplama menüsünden seç.",
+    "keep_delivery_no_model": "Yalnızca eğitilmiş modeli olan sesler konuşma tarzını koruyabilir. Bu ses kelimeleri yeniden okur.",
+    "model_training": "model eğitiliyor",
+    "keeps_delivery": "konuşma tarzını korur"
   },
   "glossary": {
     "title": "Sözlük",

@@ -2370,7 +2370,14 @@
     "converting": "Đang chuyển đổi…",
     "transcript": "Nội dung nghe được",
     "result_kicker": "Bản thu đã chuyển đổi",
-    "need_source_and_voice": "Hãy thêm clip nguồn và chọn giọng đích trước."
+    "need_source_and_voice": "Hãy thêm clip nguồn và chọn giọng đích trước.",
+    "keep_delivery": "Giữ cách nói của tôi (RVC)",
+    "keep_delivery_hint": "Giữ nhịp, cao độ và cảm xúc của bạn, chỉ đổi giọng. Chạy trên {{target}}.",
+    "keep_delivery_training": "Mô hình đang huấn luyện: {{target}} chưa có mô hình của giọng này nên Chuyển đổi sẽ đọc lại lời.",
+    "keep_delivery_needs_worker": "Giữ cách nói chạy trên máy GPU có mô hình của giọng này. Chọn máy đó trong menu Tính toán.",
+    "keep_delivery_no_model": "Chỉ những giọng có mô hình đã huấn luyện mới giữ được cách nói của bạn. Giọng này sẽ đọc lại lời.",
+    "model_training": "mô hình đang huấn luyện",
+    "keeps_delivery": "giữ cách nói"
   },
   "glossary": {
     "title": "Thuật ngữ",

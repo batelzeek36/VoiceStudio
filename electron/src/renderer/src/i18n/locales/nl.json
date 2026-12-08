@@ -2370,7 +2370,14 @@
     "converting": "Converteren…",
     "transcript": "Wat er is gehoord",
     "result_kicker": "Geconverteerde take",
-    "need_source_and_voice": "Voeg eerst een bronclip toe en kies een doelstem."
+    "need_source_and_voice": "Voeg eerst een bronclip toe en kies een doelstem.",
+    "keep_delivery": "Mijn manier van spreken behouden (RVC)",
+    "keep_delivery_hint": "Behoudt je timing, toonhoogte en emotie en verandert alleen de stem. Draait op {{target}}.",
+    "keep_delivery_training": "Model in training: {{target}} heeft het model van deze stem nog niet, dus Converteren leest de woorden opnieuw voor.",
+    "keep_delivery_needs_worker": "Je manier van spreken behouden draait op een GPU-worker met het model van deze stem. Kies die in het Compute-menu.",
+    "keep_delivery_no_model": "Alleen stemmen met een getraind model kunnen je manier van spreken behouden. Deze leest de woorden opnieuw voor.",
+    "model_training": "model in training",
+    "keeps_delivery": "behoudt spreekstijl"
   },
   "glossary": {
     "title": "Woordenlijst",

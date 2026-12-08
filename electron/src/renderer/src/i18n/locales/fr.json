@@ -2372,7 +2372,14 @@
     "converting": "Conversion…",
     "transcript": "Ce qui a été entendu",
     "result_kicker": "Prise convertie",
-    "need_source_and_voice": "Ajoutez d'abord un clip source et choisissez une voix cible."
+    "need_source_and_voice": "Ajoutez d'abord un clip source et choisissez une voix cible.",
+    "keep_delivery": "Garder ma façon de parler (RVC)",
+    "keep_delivery_hint": "Garde votre rythme, votre intonation et votre émotion, et ne change que la voix. S'exécute sur {{target}}.",
+    "keep_delivery_training": "Modèle en entraînement : {{target}} n'a pas encore le modèle de cette voix, Convertir relit donc les mots.",
+    "keep_delivery_needs_worker": "Garder votre façon de parler s'exécute sur un poste GPU qui a le modèle de cette voix. Choisissez-le dans le menu Calcul.",
+    "keep_delivery_no_model": "Seules les voix avec un modèle entraîné peuvent garder votre façon de parler. Celle-ci relit les mots.",
+    "model_training": "modèle en entraînement",
+    "keeps_delivery": "garde l'intonation"
   },
   "glossary": {
     "title": "Glossaire",

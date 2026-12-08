@@ -2370,7 +2370,14 @@
     "converting": "変換中…",
     "transcript": "聞き取った内容",
     "result_kicker": "変換されたテイク",
-    "need_source_and_voice": "先にソースクリップを追加し、変換先の声を選んでください。"
+    "need_source_and_voice": "先にソースクリップを追加し、変換先の声を選んでください。",
+    "keep_delivery": "話し方をそのまま残す (RVC)",
+    "keep_delivery_hint": "タイミング、ピッチ、感情はそのままで、声だけを変えます。{{target}} で実行します。",
+    "keep_delivery_training": "モデルを学習中: {{target}} にはまだこの声のモデルがないため、変換は言葉を読み直します。",
+    "keep_delivery_needs_worker": "話し方を残す変換は、この声のモデルがある GPU ワーカーで実行します。計算メニューで選んでください。",
+    "keep_delivery_no_model": "話し方を残せるのは学習済みモデルがある声だけです。この声は言葉を読み直します。",
+    "model_training": "モデル学習中",
+    "keeps_delivery": "話し方を保持"
   },
   "glossary": {
     "title": "用語集",

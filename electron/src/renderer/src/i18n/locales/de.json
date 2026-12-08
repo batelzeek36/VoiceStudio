@@ -2370,7 +2370,14 @@
     "converting": "Konvertiere…",
     "transcript": "Erkannter Text",
     "result_kicker": "Konvertierte Aufnahme",
-    "need_source_and_voice": "Füge zuerst einen Quellclip hinzu und wähle eine Zielstimme."
+    "need_source_and_voice": "Füge zuerst einen Quellclip hinzu und wähle eine Zielstimme.",
+    "keep_delivery": "Meine Sprechweise behalten (RVC)",
+    "keep_delivery_hint": "Behält Timing, Tonhöhe und Emotion bei und ändert nur die Stimme. Läuft auf {{target}}.",
+    "keep_delivery_training": "Modell im Training: {{target}} hat das Modell dieser Stimme noch nicht, daher liest Konvertieren die Wörter neu.",
+    "keep_delivery_needs_worker": "Die Sprechweise zu behalten läuft auf einem GPU-Worker mit dem Modell dieser Stimme. Wähle ihn im Compute-Menü.",
+    "keep_delivery_no_model": "Nur Stimmen mit trainiertem Modell können deine Sprechweise behalten. Diese liest die Wörter neu.",
+    "model_training": "Modell im Training",
+    "keeps_delivery": "behält Sprechweise"
   },
   "glossary": {
     "title": "Glossar",

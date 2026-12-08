@@ -2370,7 +2370,14 @@
     "converting": "Mengonversi…",
     "transcript": "Yang terdengar",
     "result_kicker": "Hasil konversi",
-    "need_source_and_voice": "Tambahkan klip sumber dan pilih suara target terlebih dahulu."
+    "need_source_and_voice": "Tambahkan klip sumber dan pilih suara target terlebih dahulu.",
+    "keep_delivery": "Pertahankan cara bicara saya (RVC)",
+    "keep_delivery_hint": "Mempertahankan tempo, nada, dan emosi Anda, dan hanya mengganti suaranya. Berjalan di {{target}}.",
+    "keep_delivery_training": "Model sedang dilatih: {{target}} belum punya model suara ini, jadi Konversi membaca ulang kata-katanya.",
+    "keep_delivery_needs_worker": "Mempertahankan cara bicara berjalan di worker GPU yang punya model suara ini. Pilih di menu Komputasi.",
+    "keep_delivery_no_model": "Hanya suara dengan model terlatih yang bisa mempertahankan cara bicara Anda. Suara ini membaca ulang kata-katanya.",
+    "model_training": "model sedang dilatih",
+    "keeps_delivery": "mempertahankan cara bicara"
   },
   "glossary": {
     "title": "Glosarium",

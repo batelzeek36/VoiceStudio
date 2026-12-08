@@ -2374,7 +2374,14 @@
     "converting": "转换中…",
     "transcript": "识别到的内容",
     "result_kicker": "转换后的音频",
-    "need_source_and_voice": "请先添加源音频并选择目标声音。"
+    "need_source_and_voice": "请先添加源音频并选择目标声音。",
+    "keep_delivery": "保留我的表达方式 (RVC)",
+    "keep_delivery_hint": "保留你的节奏、音高和情感，只改变音色。在 {{target}} 上运行。",
+    "keep_delivery_training": "模型训练中：{{target}} 还没有这个声音的模型，所以转换会重新朗读文字。",
+    "keep_delivery_needs_worker": "保留表达方式需要在拥有该声音模型的 GPU 工作机上运行。请在计算菜单中选择它。",
+    "keep_delivery_no_model": "只有已训练模型的声音才能保留你的表达方式。这个声音会重新朗读文字。",
+    "model_training": "模型训练中",
+    "keeps_delivery": "保留表达方式"
   },
   "glossary": {
     "title": "术语表",

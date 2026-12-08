@@ -2372,7 +2372,14 @@
     "converting": "Convertendo…",
     "transcript": "O que foi ouvido",
     "result_kicker": "Take convertido",
-    "need_source_and_voice": "Adicione primeiro um clipe de origem e escolha uma voz de destino."
+    "need_source_and_voice": "Adicione primeiro um clipe de origem e escolha uma voz de destino.",
+    "keep_delivery": "Manter meu jeito de falar (RVC)",
+    "keep_delivery_hint": "Mantém seu ritmo, tom e emoção e muda só a voz. Executa em {{target}}.",
+    "keep_delivery_training": "Modelo em treinamento: {{target}} ainda não tem o modelo desta voz, então Converter relê as palavras.",
+    "keep_delivery_needs_worker": "Manter seu jeito de falar roda em um worker com GPU que tenha o modelo desta voz. Escolha-o no menu Computação.",
+    "keep_delivery_no_model": "Só vozes com um modelo treinado podem manter seu jeito de falar. Esta relê as palavras.",
+    "model_training": "modelo em treinamento",
+    "keeps_delivery": "mantém o jeito de falar"
   },
   "glossary": {
     "title": "Glossário",

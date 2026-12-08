@@ -2424,7 +2424,14 @@
     "converting": "Converting…",
     "transcript": "What it heard",
     "result_kicker": "Converted take",
-    "need_source_and_voice": "Add a source clip and pick a target voice first."
+    "need_source_and_voice": "Add a source clip and pick a target voice first.",
+    "keep_delivery": "Keep my delivery (RVC)",
+    "keep_delivery_hint": "Keeps your timing, pitch and emotion and changes only the voice. Runs on {{target}}.",
+    "keep_delivery_training": "Model training: {{target}} doesn't have this voice's model yet, so Convert re-reads the words.",
+    "keep_delivery_needs_worker": "Keeping your delivery runs on a GPU worker that has this voice's model. Pick it in the Compute menu.",
+    "keep_delivery_no_model": "Only voices with a trained model can keep your delivery. This one re-reads the words.",
+    "model_training": "model training",
+    "keeps_delivery": "keeps delivery"
   },
   "glossary": {
     "title": "Glossary",

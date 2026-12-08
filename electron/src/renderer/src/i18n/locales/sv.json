@@ -2370,7 +2370,14 @@
     "converting": "Konverterar…",
     "transcript": "Vad som hördes",
     "result_kicker": "Konverterad tagning",
-    "need_source_and_voice": "Lägg först till ett källklipp och välj en målröst."
+    "need_source_and_voice": "Lägg först till ett källklipp och välj en målröst.",
+    "keep_delivery": "Behåll mitt sätt att tala (RVC)",
+    "keep_delivery_hint": "Behåller din timing, tonhöjd och känsla och byter bara röst. Körs på {{target}}.",
+    "keep_delivery_training": "Modellen tränas: {{target}} har inte den här röstens modell än, så Konvertera läser om orden.",
+    "keep_delivery_needs_worker": "Att behålla ditt sätt att tala körs på en GPU-worker som har den här röstens modell. Välj den i Beräkning-menyn.",
+    "keep_delivery_no_model": "Bara röster med en tränad modell kan behålla ditt sätt att tala. Den här läser om orden.",
+    "model_training": "modellen tränas",
+    "keeps_delivery": "behåller talsättet"
   },
   "glossary": {
     "title": "Ordlista",
