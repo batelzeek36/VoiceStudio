@@ -337,8 +337,33 @@ def _route_remote(monkeypatch, *, advertised=("rvc:nb-q-y12",), remote=True):
     return decision
 
 
-def test_rvc_convert_dispatches_remote_only(client, monkeypatch, profile):
-    import torch
+def _committed(call, tmp_path):
+    """What ``gpu_gateway.run`` returns for this call once a worker commits a WAV.
+
+    Goes through the gateway's real decoding rule, so a call whose artifact
+    would come back as a raw ``RemoteResult`` (the 2026-12-07 live failure:
+    "cannot unpack non-iterable RemoteResult object") fails here too.
+    """
+    from services import gpu_gateway
+
+    artifact = tmp_path / "committed.wav"
+    artifact.write_bytes(_wav_bytes())
+    result = gpu_gateway.RemoteResult(
+        task_id="t1", worker_id="5d657677f120", worker_label="MAINGEAR", path=str(artifact),
+    )
+    decoder = gpu_gateway.decoder_for(call)
+    return decoder(result) if decoder else result
+
+
+def test_remote_convert_decodes_to_audio_like_tts():
+    from services import gpu_gateway, rvc_convert
+
+    call = gpu_gateway.RemoteCall(engine=rvc_convert.ENGINE_ID, operation=rvc_convert.OPERATION)
+    assert gpu_gateway.decoder_for(call) is gpu_gateway.decode_audio_artifact
+    assert rvc_convert.OPERATION in gpu_gateway.AUDIO_OPERATIONS
+
+
+def test_rvc_convert_dispatches_remote_only(client, monkeypatch, profile, tmp_path):
     from services import gpu_gateway, rvc_links
 
     rvc_links.put(profile, rvc_links.RvcLink(model="nb-q-y12", pitch=-0.9))
@@ -348,14 +373,14 @@ def test_rvc_convert_dispatches_remote_only(client, monkeypatch, profile):
     async def run(op, *, local, remote=None, decision=None, **kw):
         seen.update(op=op, remote=remote, local=local)
         assert os.path.isfile(remote.params["source_audio"])  # staged before dispatch
-        return torch.zeros(1, 16000), 16000
+        return _committed(remote, tmp_path)
 
     monkeypatch.setattr(gpu_gateway, "run", run)
     res = _post(client, profile)
     assert res.status_code == 200, res.text
     body = res.json()
     assert body["mode"] == "rvc" and body["text"] == ""
-    assert body["duration_s"] == pytest.approx(1.0, abs=0.05)
+    assert body["duration_s"] == pytest.approx(0.5, abs=0.05)
     call = seen["remote"]
     assert (seen["op"], call.engine, call.operation, call.model_id) == ("convert", "rvc", "convert", "rvc:nb-q-y12")
     assert call.params["pitch"] == -0.9 and "ref_audio" not in call.params
@@ -369,8 +394,9 @@ def test_rvc_convert_dispatches_remote_only(client, monkeypatch, profile):
     assert row["mode"] == "convert"
 
 
-def test_rvc_convert_sends_the_reference_for_automatic_transpose(client, monkeypatch, profile):
-    import torch
+def test_rvc_convert_sends_the_reference_for_automatic_transpose(
+    client, monkeypatch, profile, tmp_path,
+):
     from core.config import VOICES_DIR
     from services import gpu_gateway, rvc_links
 
@@ -380,7 +406,7 @@ def test_rvc_convert_sends_the_reference_for_automatic_transpose(client, monkeyp
 
     async def run(op, *, local, remote=None, decision=None, **kw):
         seen["params"] = remote.params
-        return torch.zeros(1, 16000), 16000
+        return _committed(remote, tmp_path)
 
     monkeypatch.setattr(gpu_gateway, "run", run)
     assert _post(client, profile).status_code == 200

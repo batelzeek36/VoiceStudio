@@ -301,9 +301,9 @@ class RemoteCall:
 
     ``decode`` converts the committed artifact into whatever the local branch
     returns, so ``run`` has one return type regardless of where the work ran.
-    Left unset for ``tts``/``clone`` it defaults to :func:`decode_audio_artifact`
-    — the audio ops are the only ones with a remote producer today, and a
-    caller that has to branch on the target has gained nothing from this module.
+    Left unset for an audio operation (:data:`AUDIO_OPERATIONS`) it defaults to
+    :func:`decode_audio_artifact` (see :func:`decoder_for`): a caller that has
+    to branch on the target has gained nothing from this module.
     """
 
     engine: str
@@ -820,9 +820,7 @@ def _decode(call: RemoteCall, task, decision: Decision) -> Any:
             code="RESULT_MISSING",
             hint="Run it locally instead, or check the worker's connection.",
         )
-    decoder = call.decode or (
-        decode_audio_artifact if call.operation in ("tts", "clone") else None
-    )
+    decoder = decoder_for(call)
     if decoder is None:
         return result
     try:
@@ -884,6 +882,24 @@ def _reason(task) -> str:
         "cancelled": "the task was cancelled",
         "timeout": "the task passed its deadline",
     }.get(state, "the task failed")
+
+
+#: Operations whose remote artifact is one rendered WAV, so a RemoteCall that
+#: names no ``decode`` still returns ``(waveform, sample_rate)`` like its local
+#: branch does.
+AUDIO_OPERATIONS = frozenset({"tts", "clone", "convert"})
+
+
+def decoder_for(call: RemoteCall) -> Optional[Callable[[RemoteResult], Any]]:
+    """How ``run`` turns this call's committed artifact into its return value.
+
+    The call's own ``decode`` wins; an audio operation defaults to
+    :func:`decode_audio_artifact`; anything else returns the raw
+    :class:`RemoteResult` for the caller to read.
+    """
+    if call.decode is not None:
+        return call.decode
+    return decode_audio_artifact if call.operation in AUDIO_OPERATIONS else None
 
 
 def decode_audio_artifact(result: RemoteResult):
@@ -1165,7 +1181,9 @@ __all__ = [
     "RemoteResult",
     "RemoteUnsupported",
     "decide",
+    "AUDIO_OPERATIONS",
     "decode_audio_artifact",
+    "decoder_for",
     "download",
     "notice_for",
     "preflight",
