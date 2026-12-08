@@ -69,8 +69,10 @@ vi.mock('./profile-usage', () => ({ ProfileUsagePanel: () => null }));
 vi.mock('./language-picker', () => ({ LanguagePicker: () => null }));
 vi.mock('./persona-export', () => ({ PersonaExport: () => null }));
 // The zones expose the two ways a pick leaves them: accepted, or sent to trim.
-vi.mock('./reference-input', () => ({
-  UploadZone: ({
+vi.mock('./reference-input', () => {
+  // The picker both entry points render (upload and record side by side):
+  // stand-in buttons for an over-long pick and one that fits.
+  const Picker = ({
     onAccept,
     onTrim,
   }: {
@@ -88,10 +90,14 @@ vi.mock('./reference-input', () => ({
         pick-short
       </button>
     </>
-  ),
-  RecordZone: () => null,
-  ReferenceUsageNote: () => null,
-}));
+  );
+  return {
+    ReferenceSourcePicker: Picker,
+    UploadZone: Picker,
+    RecordZone: () => null,
+    ReferenceUsageNote: () => null,
+  };
+});
 vi.mock('./reference-trim', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./reference-trim')>()),
   ReferenceTrimDialog: ({
