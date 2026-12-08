@@ -63,10 +63,14 @@ _FIXTURE = {
 
 @pytest.fixture(scope="module", autouse=True)
 def seed_cache():
+    # Pin the endpoints to the one cached fixture source: the default list has
+    # more than one repo, and an uncached default would reach for the network.
     cache = community._cache_path("debpalash/omnivoice-gallery")
     cache.parent.mkdir(parents=True, exist_ok=True)
     cache.write_text(json.dumps(_FIXTURE), encoding="utf-8")
-    yield
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("OMNIVOICE_GALLERY_SOURCES", "debpalash/omnivoice-gallery")
+        yield
 
 
 @pytest.fixture(scope="module")
@@ -790,3 +794,25 @@ def test_noncolliding_legacy_community_profile_is_adopted(client, monkeypatch):
     assert adopted["kind"] == "design"
     adopted_audio = community._stored_profile_audio(adopted["ref_audio_path"])
     assert adopted_audio is not None and adopted_audio.is_file()
+
+
+def test_default_sources_prefer_the_mirror_and_keep_upstream(monkeypatch, tmp_path):
+    """Upstream's account is gone; the mirror is tried first, upstream second."""
+    monkeypatch.delenv("OMNIVOICE_GALLERY_SOURCES", raising=False)
+    monkeypatch.setattr(community, "DATA_DIR", str(tmp_path))  # no gallery_sources.json
+    assert community.configured_sources() == [
+        "luinobrega-spring/omnivoice-gallery",
+        "debpalash/omnivoice-gallery",
+    ]
+
+
+def test_mirror_items_keep_the_upstream_profile_identity():
+    """A voice added from upstream is the same voice when it arrives from the mirror."""
+    item = {"id": "community_pt_br_thalia"}
+    upstream = community._community_personality({**item, "_source_repo": "debpalash/omnivoice-gallery"})
+    mirror = community._community_personality(
+        {**item, "_source_repo": "luinobrega-spring/omnivoice-gallery"}
+    )
+    assert mirror == upstream == "community:debpalash/omnivoice-gallery:community_pt_br_thalia"
+    other = community._community_personality({**item, "_source_repo": "someone/other-gallery"})
+    assert other == "community:someone/other-gallery:community_pt_br_thalia"

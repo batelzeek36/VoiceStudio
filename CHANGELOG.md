@@ -26,6 +26,7 @@ metadata and the backend fallback mirror it. Archived Tauri manifests stay froze
 ### Fixed
 
 - Sortformer speaker diarisation reads as installed right after its download on macOS and Linux, instead of asking for the model bundle again
+- Community voices load again: the gallery now reads from a mirror of the original repository, which went offline, and falls back to the original if it returns
 
 ## [0.5.6] — 2026-09-23
 
