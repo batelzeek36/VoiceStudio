@@ -203,10 +203,8 @@ def test_for_render_never_raises():
 def test_recording_stays_out_of_analytics_and_bug_reports():
     """ADR: the rows never leave the machine."""
     root = Path(__file__).resolve().parents[1]
-    # v0.5.6: the renderer's analytics live in frontend/src/utils/analytics.ts
-    # (electron/src/shared/utils/analytics.ts upstream).
     for rel in ("backend/core/analytics.py", "backend/core/diagnostic_bundle.py",
-                "frontend/src/utils/analytics.ts"):
+                "electron/src/shared/utils/analytics.ts"):
         assert "render_timing" not in (root / rel).read_text(encoding="utf-8"), rel
 
 

@@ -23,7 +23,12 @@ SERVICES_DIR = REPO_ROOT / "backend" / "services"
 _SEARCH_ROOTS = ("backend", "tests", "scripts")
 
 # module name -> justification for existing with no in-repo referencer.
-_INTENTIONALLY_UNREFERENCED: dict[str, str] = {}
+_INTENTIONALLY_UNREFERENCED: dict[str, str] = {
+    # A script, not an importable module: services/rvc_convert.py runs it by
+    # path under the worker's Applio Python (whose torch/numpy pins conflict
+    # with VoiceStudio's), so nothing here can import it.
+    "rvc_applio_driver": "subprocess script run by services/rvc_convert.py",
+}
 
 
 def _py_files() -> list[Path]:

@@ -799,6 +799,14 @@ def test_calls_api_is_local_only(mods):
 # ── Migration ───────────────────────────────────────────────────────────────
 
 
+def _alembic_head():
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    root = os.path.dirname(os.path.dirname(__file__))
+    return ScriptDirectory.from_config(Config(os.path.join(root, "alembic.ini"))).get_current_head()
+
+
 def _alembic_upgrade(db_path):
     from alembic import command
     from alembic.config import Config
@@ -826,7 +834,8 @@ def test_migration_adds_call_sessions_and_matches_the_base_schema(tmp_path, monk
     with sqlite3.connect(db_path) as conn:
         migrated = [(r[1], r[2].upper(), r[3], r[5]) for r in conn.execute("PRAGMA table_info(call_sessions)")]
         assert conn.execute("SELECT * FROM voice_profiles").fetchall() == [("keep", "Mine")]
-        assert conn.execute("SELECT version_num FROM alembic_version").fetchone()[0] == "0012_call_sessions"
+        # Upgraded to the newest migration, whichever later one follows 0012.
+        assert conn.execute("SELECT version_num FROM alembic_version").fetchone()[0] == _alembic_head()
     fresh = [(r[1], r[2].upper(), r[3], r[5]) for r in canon.execute("PRAGMA table_info(call_sessions)")]
     norm = lambda cols: [(n, {"FLOAT": "REAL"}.get(t, t), nn, pk) for n, t, nn, pk in cols]  # noqa: E731
     assert norm(migrated) == norm(fresh)
