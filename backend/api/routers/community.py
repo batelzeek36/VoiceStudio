@@ -45,7 +45,21 @@ logger = logging.getLogger("omnivoice.community")
 router = APIRouter()
 
 _CACHE_DIR = Path(DATA_DIR) / "gallery_cache"
-_DEFAULT_SOURCES = ["debpalash/omnivoice-gallery"]
+# The upstream account (github.com/debpalash) went away in December 2026, and
+# with it the original gallery repo and its jsDelivr feed. The mirror carries
+# upstream's full history through 5908cff5 (2026-10-25) plus one commit that
+# only repoints the two release-hosted clips at its own releases; their
+# manifest sha256 values are upstream's, and downloads are verified against
+# them. Upstream stays second, so the gallery returns to it if it comes back.
+_DEFAULT_SOURCES = [
+    "luinobrega-spring/omnivoice-gallery",
+    "debpalash/omnivoice-gallery",
+]
+# A mirror is the same gallery under another owner. Profiles keep the original
+# repo's identity, so a voice added before the move is still recognised, not
+# duplicated, when it now arrives from the mirror.
+_IDENTITY_ROOT = "debpalash/omnivoice-gallery"
+_IDENTITY_ALIASES = {"luinobrega-spring/omnivoice-gallery": _IDENTITY_ROOT}
 _ALLOWED_AUDIO_HOSTS = {
     "cdn.jsdelivr.net", "github.com", "raw.githubusercontent.com",
     "objects.githubusercontent.com", "release-assets.githubusercontent.com",
@@ -718,7 +732,8 @@ async def _materialize_item_audio(
 def _community_personality(item: dict) -> str:
     source = item.get("_source_repo")
     if not isinstance(source, str) or not _SOURCE_RE.fullmatch(source):
-        source = _DEFAULT_SOURCES[0]
+        source = _IDENTITY_ROOT
+    source = _IDENTITY_ALIASES.get(source, source)
     return f"community:{source}:{item['id']}"
 
 
