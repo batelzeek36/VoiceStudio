@@ -1050,7 +1050,7 @@ def test_the_target_endpoint_answers_per_operation(client, monkeypatch, db):
     whole = client.get("/workers/target").json()
     assert whole["op"] == ""
     assert whole["remote_operations"] == [
-        "audiobook", "batch", "batch_segments", "clone", "dub", "dub_segments",
+        "audiobook", "batch", "batch_segments", "clone", "convert", "dub", "dub_segments",
         "longform", "tts",
     ]
 

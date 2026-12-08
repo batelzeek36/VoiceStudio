@@ -360,7 +360,7 @@ def test_status_answers_for_the_operation_it_was_asked_about(db, settings):
     assert payload["active"]["remote"] is True
     # What the menu needs to say "gpu2 · TTS only".
     assert payload["remote_operations"] == [
-        "audiobook", "batch", "batch_segments", "clone", "dub", "dub_segments",
+        "audiobook", "batch", "batch_segments", "clone", "convert", "dub", "dub_segments",
         "longform", "tts",
     ]
 
