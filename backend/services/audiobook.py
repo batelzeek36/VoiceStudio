@@ -23,6 +23,7 @@ ingestion, the streaming synth job + UI are deferred follow-ups.
 from __future__ import annotations
 
 import json
+import time
 import zlib
 from dataclasses import dataclass, field
 from typing import Callable, Optional
@@ -321,6 +322,34 @@ def _note_chunk_done() -> None:
         pass
 
 
+def normalized_spans(spans, language: Optional[str]) -> list[Span]:
+    """A chapter's spans with their text normalized for synthesis.
+
+    The one place a longform render normalizes span text, BEFORE either cache
+    key and before the lexicon pass (see ``_render_chapter_cached``); the
+    render-time estimate plans from the same spans.
+    """
+    from services.text_normalization import normalize_for_tts
+
+    return [Span(voice_id=s.voice_id, text=normalize_for_tts(s.text, language),
+                 pause_ms_after=s.pause_ms_after, speed=getattr(s, "speed", None),
+                 join=getattr(s, "join", None))
+            for s in spans]
+
+
+def span_paragraphs(text: str, lexicon: Optional[dict], paragraph_gap_ms: int) -> list[str]:
+    """The texts one span renders as: respelled by ``lexicon``, then one per
+    paragraph when a paragraph gap is set (else the whole span). Empty for a
+    span with no text (a pause-only span). Each is then split by the chunker."""
+    if not text:
+        return []
+    from services.chunked_tts import split_paragraphs
+    from services.pronunciation import apply_lexicon
+
+    text = apply_lexicon(text, lexicon)
+    return (split_paragraphs(text) if paragraph_gap_ms > 0 else []) or [text]
+
+
 def _gap_after_span(span: Span, line_gap_ms: int, paragraph_gap_ms: int) -> int:
     if span.pause_ms_after > 0 or span.join == "continue":
         return 0
@@ -361,6 +390,8 @@ def synthesize_chapter(
     trim_edges: bool = False,
     lexicon: Optional[dict] = None,
     segment_cache: Optional["object"] = None,
+    timing: Optional["object"] = None,
+    on_call: Optional[Callable[[int, Optional[float]], None]] = None,
 ):
     """Render a chapter's spans to one waveform via an injected ``synth``.
 
@@ -377,18 +408,23 @@ def synthesize_chapter(
     moment it finishes — so a one-sentence edit re-renders one segment and an
     interrupted chapter resumes from its finished segments. Pauses are
     synthesized silence and never touch the cache.
+    ``timing`` (a :mod:`services.render_timing` context) records each engine
+    call for the render-time estimate; ``None`` records nothing. ``on_call``
+    (when given) is told after every engine call ``(position, wall_seconds)``,
+    and for every call the segment cache made unnecessary ``(position, None)``,
+    where ``position`` counts this chapter's calls in the order the render-time
+    planner lists them (spans, then paragraphs, then chunks); it feeds the live
+    countdown and must never raise into the render.
 
     Returns ``(audio_tensor, duration_seconds)``. torch + chunked_tts are
     imported lazily so this module stays import-light for the pure parser path.
     """
     import torch
     from core.render_trace import call as trace_call
+    from services.render_timing import UNTIMED
     from services.chunked_tts import (concatenate_audio_chunks,
                                       join_rendered_chunks,
                                       split_text_into_chunks)
-    from services.pronunciation import apply_lexicon
-
-    from services.chunked_tts import split_paragraphs
 
     items: list = []  # ("a", tensor) for audio, ("s", n_samples) for silence
     pending_gap_ms = 0  # join silence owed before the next spoken span
@@ -399,10 +435,7 @@ def synthesize_chapter(
     planned_gap_ms = 0
     total_join_ms = 0
     for span in spans:
-        text = apply_lexicon(span.text, lexicon) if span.text else ""
-        paragraphs = (split_paragraphs(text) if paragraph_gap_ms > 0 else []) or [text]
-        if not span.text:
-            paragraphs = []
+        paragraphs = span_paragraphs(span.text, lexicon, paragraph_gap_ms)
         paragraphs_by_span.append(paragraphs)
         if span.text:
             total_join_ms += planned_gap_ms + max(0, len(paragraphs) - 1) * paragraph_gap_ms
@@ -420,6 +453,17 @@ def synthesize_chapter(
     # gets a distinct cache slot — and therefore a distinct take — instead of
     # replaying one WAV. Always computed (cheap); inert when the cache ignores it.
     occ_counts: dict = {}
+    position = 0
+
+    def report(seconds: Optional[float]) -> None:
+        nonlocal position
+        if on_call is not None:
+            try:
+                on_call(position, seconds)
+            except Exception:  # noqa: BLE001 - progress must never break a render
+                pass
+        position += 1
+
     for span, paragraphs in zip(spans, paragraphs_by_span):
         if span.text:
             occ_key = (span.voice_id, span.text, getattr(span, "speed", None))
@@ -438,8 +482,11 @@ def synthesize_chapter(
                     rendered = []
                     for c in chunks:
                         _stop_if_abandoned()
-                        rendered.append(trace_call("synthesis", synth, c, span.voice_id, span.speed))
+                        started = time.perf_counter()
+                        rendered.append((timing or UNTIMED).call(
+                            c, span.speed, span.voice_id, synth, c, span.voice_id, span.speed))
                         _note_chunk_done()
+                        report(time.perf_counter() - started)
                     # Deliberately NOT pre-filtered (#1330). Dropping the empties
                     # here both hid them — a chapter would come back short with
                     # nothing said about it — and misaligned `rendered` from
@@ -454,6 +501,10 @@ def synthesize_chapter(
                     paragraph_gap_ms)
                 if audio is not None and segment_cache is not None:
                     trace_call("cache", segment_cache.store, span, audio, nonce=occ)
+            else:
+                for paragraph in paragraphs:
+                    for _ in split_text_into_chunks(paragraph):
+                        report(None)
             if audio is not None:
                 if pending_gap_ms > 0:
                     n = int(sample_rate * pending_gap_ms / 1000.0)

@@ -37,7 +37,10 @@ import os
 import tempfile
 import time
 
+from typing import Optional
+
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel, Field, ValidationError
 
 router = APIRouter()
 logger = logging.getLogger("omnivoice.convert")
@@ -168,23 +171,35 @@ async def _transcribe_source(tmp_path: str, *, source_lease=None) -> dict:
             release()
 
 
+#: Convert methods: ``asr`` re-reads the words; ``rvc`` keeps the delivery.
+MODE_REREAD = "asr"
+MODE_KEEP_DELIVERY = "rvc"
+
+
 @router.post("/convert")
 async def convert_speech(
     audio: UploadFile = File(...),
     profile_id: str = Form(...),
     match_duration: bool = Form(True),
+    mode: str = Form("asr"),
 ):
     """Convert a spoken clip into an existing voice profile's voice.
 
     Multipart form: ``audio`` (the source clip), ``profile_id`` (an existing
     voice profile), optional ``match_duration`` (default on — atempo the take
-    toward the source clip's length, clamped to 0.5–2.0×).
+    toward the source clip's length, clamped to 0.5–2.0×), optional ``mode``:
+    ``asr`` (default) re-reads the recognized words in the target voice;
+    ``rvc`` keeps the speaker's delivery and changes only the voice, on a GPU
+    worker that holds the profile's linked RVC model (see ``_convert_rvc``).
 
     Returns JSON ``{audio_url, text, duration_s, id}`` — the take is saved to
     OUTPUTS_DIR and served from the ``/audio`` mount like every other take.
     """
     from core.db import db_conn
     from api.routers.generation import _resolve_profile_conditioning, _TempReferenceLease
+
+    if mode not in (MODE_REREAD, MODE_KEEP_DELIVERY):
+        raise HTTPException(status_code=422, detail="mode must be 'asr' or 'rvc'.")
 
     # ── Profile first: strict 404, unlike /generate's silent skip — Convert
     # has no meaning without a target voice.
@@ -212,6 +227,9 @@ async def convert_speech(
         finally:
             tmp.close()
         source_lease = _TempReferenceLease(tmp.name)
+
+        if mode == MODE_KEEP_DELIVERY:
+            return await _convert_rvc(profile_id=profile_id, cond=cond, source_path=tmp.name)
 
         # ── Engine gate before ASR/TTS work: the shared resolver refuses a
         # clone-less engine with the actionable switch-engine message (→ 400),
@@ -395,3 +413,196 @@ async def convert_speech(
                 os.unlink(tmp.name)
             except OSError:
                 pass
+
+
+# ── Delivery-keeping Convert (RVC on a GPU worker) ───────────────────────────
+
+
+async def _convert_rvc(*, profile_id: str, cond: dict, source_path: str) -> dict:
+    """Re-voice the source clip with the profile's linked RVC model.
+
+    Remote only, by design: the models are trained per voice and installed on
+    a worker (``services/rvc_convert.py``), so there is no local engine to fall
+    back to, and the error names the worker instead of silently rendering
+    something else. The take keeps the source's length and pitch contour, so
+    there is no transcript and no duration stretch.
+    """
+    from services import gpu_gateway, rvc_convert, rvc_links
+    from services.watermark import is_enabled as watermark_enabled
+    from api.routers.generation import _finalize_generation
+
+    link = rvc_links.get(profile_id)
+    if link is None:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                "This voice has no RVC model, so it cannot keep your delivery. "
+                "Turn off Keep my delivery to convert it by re-reading the words."
+            ),
+        )
+    decision = gpu_gateway.decide(rvc_convert.OPERATION)
+    if not decision.remote:
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                "Keep my delivery runs on a GPU worker that has this voice's RVC model "
+                f"({decision.reason or 'no remote worker is selected'}). Pick that worker "
+                "in the Compute menu, or turn off Keep my delivery."
+            ),
+        )
+    if not await _rvc_model_available(link.model, decision):
+        raise HTTPException(
+            status_code=409,
+            detail=(
+                f"{decision.label} does not have the RVC model for this voice yet "
+                "(it may still be training). Try again once it is installed."
+            ),
+        )
+    if link.pitch is None and not cond.get("ref_audio_path"):
+        raise HTTPException(
+            status_code=400,
+            detail="This voice has no reference sample to match its pitch to.",
+        )
+
+    from services.ffmpeg_utils import probe_duration
+
+    input_seconds = await probe_duration(
+        source_path, allowed_root=os.path.dirname(source_path),
+    ) or 0.0
+    params = {
+        "source_audio": source_path,
+        "pitch": link.pitch,
+        "input_seconds": float(input_seconds),
+        # The requesting user's provenance preference, not the GPU owner's.
+        "watermark": bool(watermark_enabled()),
+    }
+    if link.pitch is None:
+        params["ref_audio"] = cond["ref_audio_path"]
+    call = gpu_gateway.RemoteCall(
+        engine=rvc_convert.ENGINE_ID,
+        operation=rvc_convert.OPERATION,
+        model_id=rvc_convert.model_id(link.model),
+        params=params,
+    )
+
+    def _not_dispatched():
+        raise gpu_gateway.RemoteJobFailed(
+            f"{decision.label} could not take this conversion right now.",
+            worker_label=decision.label,
+            code="REMOTE_NOT_DISPATCHED",
+            hint="Try again in a moment.",
+        )
+
+    start_time = time.time()
+    try:
+        waveform, sample_rate = await gpu_gateway.run(
+            rvc_convert.OPERATION,
+            local=gpu_gateway.LocalCall(_not_dispatched, what="Voice conversion"),
+            remote=call,
+            decision=decision,
+        )
+    except gpu_gateway.RemoteJobFailed as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=str(exc) + (f" {exc.hint}" if exc.hint else ""),
+        ) from exc
+
+    _, meta = await _finalize_generation(
+        waveform, sample_rate, text="", history_mode="convert",
+        ref_audio_path=cond.get("ref_audio_path"), language=cond.get("language"),
+        instruct=cond.get("instruct"), resolved_profile_id=profile_id,
+        used_seed=rvc_convert.DEFAULT_SEED, start_time=start_time,
+        already_marked=True,
+    )
+    return {
+        "id": meta["id"],
+        "audio_url": f"/audio/{meta['filename']}",
+        "text": "",
+        "duration_s": meta["duration"],
+        "gen_time_s": meta["gen_time"],
+        "mode": MODE_KEEP_DELIVERY,
+    }
+
+
+async def _rvc_model_available(model: str, decision) -> bool:
+    """Does the chosen worker advertise this RVC model for conversion?"""
+    from services import gpu_gateway, rvc_convert
+
+    status = await gpu_gateway.status(
+        rvc_convert.ENGINE_ID, decision=decision, op=rvc_convert.OPERATION,
+    )
+    if not status.get("remote"):
+        return False
+    wanted = rvc_convert.model_id(model)
+    return any(m.get("model_id") == wanted for m in status.get("models") or [])
+
+
+class RvcVoiceLink(BaseModel):
+    model: str = Field(min_length=1, max_length=64)
+    pitch: Optional[float] = None
+
+
+@router.get("/convert/voices")
+async def convert_voices() -> dict:
+    """Which profiles can keep the speaker's delivery, on the current target.
+
+    ``available`` is True when the worker Convert would use advertises the
+    profile's linked model; a linked voice whose model is not there yet (still
+    training, or another worker selected) reads False.
+    """
+    from services import gpu_gateway, rvc_convert, rvc_links
+
+    links = rvc_links.load()
+    decision = gpu_gateway.decide(rvc_convert.OPERATION)
+    advertised: set[str] = set()
+    if decision.remote:
+        status = await gpu_gateway.status(
+            rvc_convert.ENGINE_ID, decision=decision, op=rvc_convert.OPERATION,
+        )
+        if status.get("remote"):
+            advertised = {str(m.get("model_id") or "") for m in status.get("models") or []}
+    return {
+        "target": decision.label,
+        "remote": bool(decision.remote),
+        "voices": [
+            {
+                "profile_id": profile_id,
+                "model": link.model,
+                "pitch": link.pitch,
+                "available": rvc_convert.model_id(link.model) in advertised,
+            }
+            for profile_id, link in sorted(links.items())
+        ],
+    }
+
+
+@router.put("/convert/voices/{profile_id}")
+async def link_convert_voice(profile_id: str, body: RvcVoiceLink) -> dict:
+    """Link a voice profile to an RVC model on the workers (by model name)."""
+    from core.db import db_conn
+    from services import rvc_links
+
+    with db_conn() as conn:
+        exists = conn.execute(
+            "SELECT 1 FROM voice_profiles WHERE id=?", (profile_id,)
+        ).fetchone()
+    if not exists:
+        raise HTTPException(status_code=404, detail="That voice profile doesn't exist.")
+    try:
+        link = rvc_links.RvcLink.model_validate(body.model_dump())
+    except ValidationError as exc:
+        raise HTTPException(
+            status_code=422, detail=exc.errors()[0].get("msg", "invalid link"),
+        ) from exc
+    rvc_links.put(profile_id, link)
+    return {"profile_id": profile_id, **link.model_dump()}
+
+
+@router.delete("/convert/voices/{profile_id}")
+async def unlink_convert_voice(profile_id: str) -> dict:
+    """Remove a profile's RVC link; Convert then re-reads words for it."""
+    from services import rvc_links
+
+    if not rvc_links.remove(profile_id):
+        raise HTTPException(status_code=404, detail="That voice has no RVC model linked.")
+    return {"profile_id": profile_id, "removed": True}

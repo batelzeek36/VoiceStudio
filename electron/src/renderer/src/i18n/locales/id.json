@@ -2041,7 +2041,24 @@
     "decode_failed": "Dekode gagal: {{message}}",
     "playback_failed": "Pemutaran gagal: {{message}}",
     "audio_load_failed": "Gagal memuat audio",
-    "unit_seconds": "s"
+    "unit_seconds": "s",
+    "presets_label": "Panjang",
+    "preset_seconds": "{{seconds}} dtk",
+    "snap_label": "Jepret ke jeda",
+    "fit_best": "Panjang yang pas",
+    "fit_ok": "{{min}} sampai {{max}} dtk paling baik untuk kloning",
+    "fit_short": "Kurang dari {{seconds}} dtk: tambahkan lebih banyak ucapan",
+    "fit_long": "Lebih dari {{max}} dtk: perpendek",
+    "length_seconds": "{{length}} dtk",
+    "fine_tune": "Atur halus",
+    "of_total": "dari {{seconds}} dtk",
+    "keys_drag": "Seret pada bentuk gelombang untuk memilih",
+    "key_play": "putar atau jeda",
+    "key_length": "atur panjang",
+    "key_confirm": "konfirmasi",
+    "key_cancel": "batal",
+    "key_zoom": "perbesar atau perkecil",
+    "key_fit": "muat semua atau pilihan"
   },
   "voice_profile": {
     "persona_export": "Ekspor kepribadian",
@@ -2428,7 +2445,14 @@
     "converting": "Mengonversi…",
     "transcript": "Yang terdengar",
     "result_kicker": "Hasil konversi",
-    "need_source_and_voice": "Tambahkan klip sumber dan pilih suara target terlebih dahulu."
+    "need_source_and_voice": "Tambahkan klip sumber dan pilih suara target terlebih dahulu.",
+    "keep_delivery": "Pertahankan cara bicara saya (RVC)",
+    "keep_delivery_hint": "Mempertahankan tempo, nada, dan emosi Anda, dan hanya mengganti suaranya. Berjalan di {{target}}.",
+    "keep_delivery_training": "Model sedang dilatih: {{target}} belum punya model suara ini, jadi Konversi membaca ulang kata-katanya.",
+    "keep_delivery_needs_worker": "Mempertahankan cara bicara berjalan di worker GPU yang punya model suara ini. Pilih di menu Komputasi.",
+    "keep_delivery_no_model": "Hanya suara dengan model terlatih yang bisa mempertahankan cara bicara Anda. Suara ini membaca ulang kata-katanya.",
+    "model_training": "model sedang dilatih",
+    "keeps_delivery": "mempertahankan cara bicara"
   },
   "glossary": {
     "title": "Glosarium",
@@ -3197,5 +3221,31 @@
     "addingVoice": "Menambahkan suara…",
     "engineDefault": "Default mesin",
     "preview": "Pratinjau suara"
+  },
+  "referenceTrim": {
+    "title": "Pilih bagian yang akan dikloning",
+    "description": "Pilih 8 sampai 15 detik saat suara terdengar seperti yang Anda inginkan. Klon meniru cara detik-detik itu diucapkan.",
+    "limit": "Gunakan maksimal {{max}} detik.",
+    "use": "Gunakan bagian ini",
+    "trim": "Pangkas",
+    "input_too_long": "{{minutes}} mnt terlalu panjang untuk dibuka di sini. Gunakan rekaman di bawah {{max}} mnt.",
+    "not_kept": "Klip tidak ditambahkan. Pilih maksimal {{max}} detik darinya untuk menambahkannya."
+  },
+  "renderEstimate": {
+    "about": "Render sekitar {{time}}",
+    "roughly": "Render kira-kira {{time}}",
+    "cold": "Perkiraan muncul setelah beberapa kali render di komputer ini",
+    "left": "Sekitar {{time}} lagi",
+    "finishing": "Menyelesaikan",
+    "range": "Biasanya {{low}} hingga {{high}} di komputer ini",
+    "rough_hint": "Dihitung dari render dengan pengaturan kualitas lain. Menjadi tepat setelah satu render dengan pengaturan ini.",
+    "inline_about": "render sekitar {{time}}",
+    "inline_roughly": "render kira-kira {{time}}",
+    "inline_cold": "waktu render muncul setelah beberapa kali render di komputer ini",
+    "range_on": "Biasanya {{low}} hingga {{high}} di {{worker}}",
+    "cold_on": "Perkiraan muncul setelah beberapa kali render di {{worker}}",
+    "inline_cold_on": "waktu render muncul setelah beberapa kali render di {{worker}}",
+    "offline": "{{worker}} sedang offline",
+    "unavailable": "{{worker}} tidak dapat melakukan render saat ini"
   }
 }

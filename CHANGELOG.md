@@ -23,9 +23,13 @@ metadata and the backend fallback mirror it.
 - Videos without sound get a clear message instead of an ffmpeg error dump (#2308)
 - MCP speech files and URLs can deliver Ogg/Opus instead of WAV; Ogg saves preserve int16 audio levels (#2321) — thanks @tracyndoan!
 - Turn a finished dub into a Stories script in one click, speakers and voices included (#2300) — thanks @shivsin25!
+- Voice Clone, Stories and Audiobook say how long a render will take on your machine, then count down while it runs
+- Voice Clone has a built-in trimmer: pick the exact stretch a new voice learns from, with 10, 15 and 20 s presets.
 
 ### Added
 
+- Reference trimmer in Voice Clone: clips over 20 s open it automatically; 10/15/20 s presets (keys 1/2/3), the selection loops on the waveform, cuts snap into pauses, and only the trimmed WAV becomes the reference. Edit voice uses it for a saved voice's reference too.
+- Keep my delivery (RVC) in Tools > Convert: for a voice with a trained RVC model on a remote GPU worker, the take keeps your timing, pitch and emotion and changes only the voice; other voices still re-read the words
 - Run local narration, transcription, translation and voice-conversion recipes with resumable steps and WAV/TXT exports (#2333)
 
 - Call agent backend: place or answer phone calls that hold a task conversation in your verified or designed voice, with an editable AI disclosure, take-over and an after-call summary (#2306)
@@ -35,6 +39,9 @@ metadata and the backend fallback mirror it.
 
 ### Changed
 
+- Render time is estimated from your own machine's renders: beside Synthesize, after the Stories and Audiobook runtime, and as a live countdown; your first few renders calibrate it
+- Renders sent to a remote GPU worker are estimated from that worker's own end-to-end times, and an offline worker is named instead of a number
+- The gallery's Trim view now shares the Voice Clone trimmer, so it gains the length presets and pause snapping.
 - OmniVoice sidecars reuse installed speech recognition for short references without transcripts, matching in-process cloning (#2320)
 - Electron recovers from OS-denied default backend ports without changing explicitly configured ports (#2358) — thanks @rishi2288!
 - Home opens directly on project actions, and Integrations lists only connectors with completed in-app setup (#2351)
@@ -57,6 +64,7 @@ metadata and the backend fallback mirror it.
 
 ### Fixed
 
+- Sortformer speaker diarisation reads as installed right after its download on macOS and Linux, instead of asking for the model bundle again
 - Community voices load again: the gallery now reads from a mirror of the original repository, which went offline, and falls back to the original if it returns
 - macOS development launches use the maintained Electron version and icon paths (#2351)
 - Electron detects and repairs incomplete PyTorch, torchaudio and torchvision runtime wheels before backend startup (#2354) — thanks @jonathanmoronta1-lab!

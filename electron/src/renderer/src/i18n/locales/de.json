@@ -2041,7 +2041,24 @@
     "decode_failed": "Dekodierung fehlgeschlagen: {{message}}",
     "playback_failed": "Wiedergabe fehlgeschlagen: {{message}}",
     "audio_load_failed": "Das Laden der Audiodaten ist fehlgeschlagen",
-    "unit_seconds": "s"
+    "unit_seconds": "s",
+    "presets_label": "Länge",
+    "preset_seconds": "{{seconds}} s",
+    "snap_label": "An Pausen einrasten",
+    "fit_best": "Gute Länge",
+    "fit_ok": "{{min}} bis {{max}} s klonen am besten",
+    "fit_short": "Unter {{seconds}} s: mehr Sprache aufnehmen",
+    "fit_long": "Über {{max}} s: kürzen",
+    "length_seconds": "{{length}} s",
+    "fine_tune": "Feinabstimmung",
+    "of_total": "von {{seconds}} s",
+    "keys_drag": "Auf der Wellenform ziehen, um auszuwählen",
+    "key_play": "abspielen oder pausieren",
+    "key_length": "Länge setzen",
+    "key_confirm": "bestätigen",
+    "key_cancel": "abbrechen",
+    "key_zoom": "vergrößern oder verkleinern",
+    "key_fit": "alles oder die Auswahl einpassen"
   },
   "voice_profile": {
     "persona_export": "Persona exportieren",
@@ -2428,7 +2445,14 @@
     "converting": "Konvertiere…",
     "transcript": "Erkannter Text",
     "result_kicker": "Konvertierte Aufnahme",
-    "need_source_and_voice": "Füge zuerst einen Quellclip hinzu und wähle eine Zielstimme."
+    "need_source_and_voice": "Füge zuerst einen Quellclip hinzu und wähle eine Zielstimme.",
+    "keep_delivery": "Meine Sprechweise behalten (RVC)",
+    "keep_delivery_hint": "Behält Timing, Tonhöhe und Emotion bei und ändert nur die Stimme. Läuft auf {{target}}.",
+    "keep_delivery_training": "Modell im Training: {{target}} hat das Modell dieser Stimme noch nicht, daher liest Konvertieren die Wörter neu.",
+    "keep_delivery_needs_worker": "Die Sprechweise zu behalten läuft auf einem GPU-Worker mit dem Modell dieser Stimme. Wähle ihn im Compute-Menü.",
+    "keep_delivery_no_model": "Nur Stimmen mit trainiertem Modell können deine Sprechweise behalten. Diese liest die Wörter neu.",
+    "model_training": "Modell im Training",
+    "keeps_delivery": "behält Sprechweise"
   },
   "glossary": {
     "title": "Glossar",
@@ -3197,5 +3221,31 @@
     "addingVoice": "Stimme wird hinzugefügt…",
     "engineDefault": "Motorstandard",
     "preview": "Vorschau der Stimme"
+  },
+  "referenceTrim": {
+    "title": "Passage zum Klonen wählen",
+    "description": "Wähle 8 bis 15 Sekunden, in denen die Stimme so klingt, wie du sie willst. Der Klon übernimmt, wie diese Sekunden gesprochen werden.",
+    "limit": "Verwende bis zu {{max}} Sekunden.",
+    "use": "Diese Passage verwenden",
+    "trim": "Zuschneiden",
+    "input_too_long": "{{minutes}} min sind zu lang, um sie hier zu öffnen. Verwende eine Aufnahme unter {{max}} min.",
+    "not_kept": "Clip nicht übernommen. Wähle bis zu {{max}} Sekunden daraus, um ihn zu übernehmen."
+  },
+  "renderEstimate": {
+    "about": "Etwa {{time}} zum Rendern",
+    "roughly": "Grob {{time}} zum Rendern",
+    "cold": "Die Schätzung erscheint nach einigen Renderings auf diesem Gerät",
+    "left": "Noch etwa {{time}}",
+    "finishing": "Wird abgeschlossen",
+    "range": "Meist {{low}} bis {{high}} auf diesem Gerät",
+    "rough_hint": "Hochgerechnet aus Renderings mit anderen Qualitätseinstellungen. Nach einem Rendering mit diesen Einstellungen wird sie genau.",
+    "inline_about": "Rendern etwa {{time}}",
+    "inline_roughly": "Rendern grob {{time}}",
+    "inline_cold": "Renderdauer erscheint nach einigen Renderings auf diesem Gerät",
+    "range_on": "Meist {{low}} bis {{high}} auf {{worker}}",
+    "cold_on": "Die Schätzung erscheint nach einigen Renderings auf {{worker}}",
+    "inline_cold_on": "Renderdauer erscheint nach einigen Renderings auf {{worker}}",
+    "offline": "{{worker}} ist offline",
+    "unavailable": "{{worker}} kann gerade nicht rendern"
   }
 }

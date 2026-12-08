@@ -2041,7 +2041,24 @@
     "decode_failed": "解碼失敗：{{message}}",
     "playback_failed": "播放失敗：{{message}}",
     "audio_load_failed": "音訊加載失敗",
-    "unit_seconds": "s"
+    "unit_seconds": "s",
+    "presets_label": "長度",
+    "preset_seconds": "{{seconds}} 秒",
+    "snap_label": "對齊靜音處",
+    "fit_best": "長度合適",
+    "fit_ok": "{{min}} 到 {{max}} 秒克隆效果最好",
+    "fit_short": "不足 {{seconds}} 秒：請多包含一些語音",
+    "fit_long": "超過 {{max}} 秒：請縮短",
+    "length_seconds": "{{length}} 秒",
+    "fine_tune": "微調",
+    "of_total": "共 {{seconds}} 秒",
+    "keys_drag": "在波形上拖曳以選取",
+    "key_play": "播放或暫停",
+    "key_length": "設定長度",
+    "key_confirm": "確認",
+    "key_cancel": "取消",
+    "key_zoom": "放大或縮小",
+    "key_fit": "適配全部或所選部分"
   },
   "voice_profile": {
     "persona_export": "匯出角色",
@@ -2428,7 +2445,14 @@
     "converting": "轉換中…",
     "transcript": "辨識到的內容",
     "result_kicker": "轉換後的音訊",
-    "need_source_and_voice": "請先加入來源音訊並選擇目標聲音。"
+    "need_source_and_voice": "請先加入來源音訊並選擇目標聲音。",
+    "keep_delivery": "保留我的表達方式 (RVC)",
+    "keep_delivery_hint": "保留你的節奏、音高和情感，只改變音色。在 {{target}} 上執行。",
+    "keep_delivery_training": "模型訓練中：{{target}} 還沒有這個聲音的模型，所以轉換會重新朗讀文字。",
+    "keep_delivery_needs_worker": "保留表達方式需要在擁有該聲音模型的 GPU 工作機上執行。請在運算選單中選擇它。",
+    "keep_delivery_no_model": "只有已訓練模型的聲音才能保留你的表達方式。這個聲音會重新朗讀文字。",
+    "model_training": "模型訓練中",
+    "keeps_delivery": "保留表達方式"
   },
   "glossary": {
     "title": "詞彙表",
@@ -3197,5 +3221,31 @@
     "addingVoice": "正在新增聲音…",
     "engineDefault": "引擎預設",
     "preview": "預覽語音"
+  },
+  "referenceTrim": {
+    "title": "選擇要克隆的片段",
+    "description": "選擇 8 到 15 秒聲音聽起來符合你要求的部分。克隆會照搬這幾秒的說話方式。",
+    "limit": "最多使用 {{max}} 秒。",
+    "use": "使用此片段",
+    "trim": "裁剪",
+    "input_too_long": "{{minutes}} 分鐘太長，無法在此開啟。請使用短於 {{max}} 分鐘的錄音。",
+    "not_kept": "未加入該片段。請從中選擇最多 {{max}} 秒來加入。"
+  },
+  "renderEstimate": {
+    "about": "產生約需 {{time}}",
+    "roughly": "產生大約需 {{time}}",
+    "cold": "在這台電腦上產生幾次後會顯示預估時間",
+    "left": "剩餘約 {{time}}",
+    "finishing": "即將完成",
+    "range": "在這台電腦上通常需 {{low}} 至 {{high}}",
+    "rough_hint": "根據其他品質設定下的產生結果換算而來。用這些設定產生一次後會更準確。",
+    "inline_about": "產生約 {{time}}",
+    "inline_roughly": "產生大約 {{time}}",
+    "inline_cold": "在這台電腦上產生幾次後會顯示產生時間",
+    "range_on": "在 {{worker}} 上通常需 {{low}} 至 {{high}}",
+    "cold_on": "在 {{worker}} 上產生幾次後會顯示預估時間",
+    "inline_cold_on": "在 {{worker}} 上產生幾次後會顯示產生時間",
+    "offline": "{{worker}} 已離線",
+    "unavailable": "{{worker}} 目前無法產生"
   }
 }

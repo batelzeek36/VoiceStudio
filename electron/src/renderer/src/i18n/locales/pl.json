@@ -2045,7 +2045,24 @@
     "decode_failed": "Dekodowanie nie powiodło się: {{message}}",
     "playback_failed": "Odtwarzanie nie powiodło się: {{message}}",
     "audio_load_failed": "Wczytanie dźwięku nie powiodło się",
-    "unit_seconds": "s"
+    "unit_seconds": "s",
+    "presets_label": "Długość",
+    "preset_seconds": "{{seconds}} s",
+    "snap_label": "Przyciągaj do ciszy",
+    "fit_best": "Dobra długość",
+    "fit_ok": "{{min}} do {{max}} s klonują się najlepiej",
+    "fit_short": "Poniżej {{seconds}} s: dodaj więcej mowy",
+    "fit_long": "Powyżej {{max}} s: skróć",
+    "length_seconds": "{{length}} s",
+    "fine_tune": "Dostrój",
+    "of_total": "z {{seconds}} s",
+    "keys_drag": "Przeciągnij po fali, aby zaznaczyć",
+    "key_play": "odtwórz lub wstrzymaj",
+    "key_length": "ustaw długość",
+    "key_confirm": "potwierdź",
+    "key_cancel": "anuluj",
+    "key_zoom": "powiększ lub pomniejsz",
+    "key_fit": "dopasuj całość lub zaznaczenie"
   },
   "voice_profile": {
     "persona_export": "Eksportuj osobę",
@@ -2432,7 +2449,14 @@
     "converting": "Konwertowanie…",
     "transcript": "Co usłyszano",
     "result_kicker": "Skonwertowane nagranie",
-    "need_source_and_voice": "Najpierw dodaj klip źródłowy i wybierz głos docelowy."
+    "need_source_and_voice": "Najpierw dodaj klip źródłowy i wybierz głos docelowy.",
+    "keep_delivery": "Zachowaj mój sposób mówienia (RVC)",
+    "keep_delivery_hint": "Zachowuje tempo, wysokość głosu i emocje, a zmienia tylko głos. Działa na {{target}}.",
+    "keep_delivery_training": "Model w trakcie trenowania: {{target}} nie ma jeszcze modelu tego głosu, więc Konwersja czyta słowa od nowa.",
+    "keep_delivery_needs_worker": "Zachowanie sposobu mówienia działa na serwerze GPU z modelem tego głosu. Wybierz go w menu Obliczenia.",
+    "keep_delivery_no_model": "Tylko głosy z wytrenowanym modelem mogą zachować Twój sposób mówienia. Ten czyta słowa od nowa.",
+    "model_training": "model w trakcie trenowania",
+    "keeps_delivery": "zachowuje sposób mówienia"
   },
   "glossary": {
     "title": "Glosariusz",
@@ -3201,5 +3225,31 @@
     "addingVoice": "Dodawanie głosu…",
     "engineDefault": "Domyślne ustawienie silnika",
     "preview": "Podgląd głosu"
+  },
+  "referenceTrim": {
+    "title": "Wybierz fragment do sklonowania",
+    "description": "Wybierz 8 do 15 sekund, w których głos brzmi tak, jak chcesz. Klon kopiuje sposób wypowiedzenia tych sekund.",
+    "limit": "Użyj maksymalnie {{max}} sekund.",
+    "use": "Użyj tego fragmentu",
+    "trim": "Przytnij",
+    "input_too_long": "{{minutes}} min to za dużo, aby otworzyć tutaj. Użyj nagrania krótszego niż {{max}} min.",
+    "not_kept": "Klip nie został dodany. Wybierz z niego maksymalnie {{max}} sekund, aby go dodać."
+  },
+  "renderEstimate": {
+    "about": "Około {{time}} renderowania",
+    "roughly": "Mniej więcej {{time}} renderowania",
+    "cold": "Szacunek pojawi się po kilku renderowaniach na tym komputerze",
+    "left": "Zostało około {{time}}",
+    "finishing": "Kończenie",
+    "range": "Zwykle od {{low}} do {{high}} na tym komputerze",
+    "rough_hint": "Wyliczone z renderowań przy innych ustawieniach jakości. Będzie dokładne po renderowaniu z tymi ustawieniami.",
+    "inline_about": "renderowanie około {{time}}",
+    "inline_roughly": "renderowanie mniej więcej {{time}}",
+    "inline_cold": "czas renderowania pojawi się po kilku renderowaniach na tym komputerze",
+    "range_on": "Zwykle od {{low}} do {{high}} na {{worker}}",
+    "cold_on": "Szacunek pojawi się po kilku renderowaniach na {{worker}}",
+    "inline_cold_on": "czas renderowania pojawi się po kilku renderowaniach na {{worker}}",
+    "offline": "{{worker}} jest offline",
+    "unavailable": "{{worker}} nie może teraz renderować"
   }
 }

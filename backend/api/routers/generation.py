@@ -30,7 +30,6 @@ from services.model_manager import (
 from services.audio_io import _safe_torchaudio_save
 from services.binary_preflight import InvalidBinaryError
 from core import event_bus
-from core.render_trace import call as trace_call
 from core.logging_utils import log_safe
 from omnivoice.utils.voice_design import heal_design_instruct
 
@@ -942,9 +941,11 @@ def _run_inference(
     num_step, guidance_scale, speed, t_shift, denoise,
     postprocess_output, layer_penalty_factor, position_temperature,
     class_temperature, used_seed, effect_preset="broadcast",
-    max_chunk_chars=None, crossfade_ms=None, *, dropped_sink=None,
+    max_chunk_chars=None, crossfade_ms=None, *, dropped_sink=None, timing=None,
 ):
     import torch
+    from services.render_timing import UNTIMED
+    timing = timing or UNTIMED
     try:
         if used_seed is not None:
             torch.manual_seed(used_seed)
@@ -961,7 +962,7 @@ def _run_inference(
 
         def _gen(gen_text, gen_duration):
             """One generate call for this request's voice, reference encoded once."""
-            return trace_call("synthesis", generate_with_cached_ref,
+            return timing.call(gen_text, speed, ref_audio_path, generate_with_cached_ref,
                 model, ref_audio=ref_audio_path, ref_text=ref_text,
                 text=gen_text, language=language, instruct=instruct,
                 duration=gen_duration, num_step=num_step,
@@ -1026,7 +1027,7 @@ def _run_backend_inference(
     used_seed, effect_preset="broadcast",
     max_chunk_chars=None, crossfade_ms=None, *, t_shift=None,
     layer_penalty_factor=None, position_temperature=None,
-    class_temperature=None, dropped_sink=None,
+    class_temperature=None, dropped_sink=None, timing=None,
 ):
     """Engine-aware twin of :func:`_run_inference` (issue #312).
 
@@ -1037,6 +1038,8 @@ def _run_backend_inference(
     narrower protocol unchanged.
     """
     import torch
+    from services.render_timing import UNTIMED
+    timing = timing or UNTIMED
     try:
         if used_seed is not None:
             torch.manual_seed(used_seed)
@@ -1080,7 +1083,8 @@ def _run_backend_inference(
                 if native_proxy and first_span and used_seed is not None:
                     span_kwargs["seed"] = used_seed
                 first_span = False
-                return trace_call("synthesis", backend.generate, span_text, duration=None, **span_kwargs)
+                return timing.call(span_text, speed, ref_audio_path, backend.generate,
+                                   span_text, duration=None, **span_kwargs)
             audio_out = _render_with_pauses(_gen_span, segments, sr)
         else:
             # Wave 1.2: sentence-boundary chunking for long text (see
@@ -1100,7 +1104,7 @@ def _run_backend_inference(
                     chunk_kwargs = dict(gen_kwargs)
                     if native_proxy and used_seed is not None:
                         chunk_kwargs["seed"] = used_seed + i
-                    parts.append(trace_call("synthesis", backend.generate,
+                    parts.append(timing.call(chunk_text, speed, ref_audio_path, backend.generate,
                         chunk_text, duration=None, **chunk_kwargs
                     ))
                     _note_generate_progress()
@@ -1110,7 +1114,8 @@ def _run_backend_inference(
             else:
                 if native_proxy and used_seed is not None:
                     gen_kwargs["seed"] = used_seed
-                audio_out = trace_call("synthesis", backend.generate, text, duration=duration, **gen_kwargs)
+                audio_out = timing.call(text, speed, ref_audio_path, backend.generate,
+                                        text, duration=duration, **gen_kwargs)
 
         return _apply_effect_chain(
             audio_out, sr, effect_preset,
@@ -1781,6 +1786,20 @@ async def generate_speech(
                 headers={"Retry-After": "30", "X-OmniVoice-Retryable": "true"},
             )
 
+    # Render-time estimate (docs/adr/render-time-estimate.md): every local
+    # synthesis call of this request is timed on THIS machine. A remote render
+    # is timed as one task, end to end, by the gateway (services/render_remote.py).
+    from services import render_timing
+    _timing = render_timing.UNTIMED
+    if not _remote:
+        _timing = await asyncio.to_thread(
+            render_timing.for_render, engine_id, backend_cls, num_step=num_step,
+            sample_rate=(
+                (lambda: _backend.sample_rate) if _backend is not None
+                else (lambda: getattr(_model, "sampling_rate", None) or 24000)
+            ),
+        )
+
     ref_audio_path = None
     cleanup_ref = False
     ref_lease = None
@@ -1909,44 +1928,13 @@ async def generate_speech(
     if isinstance(language, str) and language.strip().lower() == "auto":
         language = None
 
-    # Engine-agnostic text normalization (junk strip, numbers→words,
-    # abbreviations) — AFTER `language` is fully resolved, and BEFORE the
-    # pronunciation dictionary so user dictionary entries operate on
-    # normalized text and respellings are never re-mangled (ordering rationale
-    # in services/text_normalization.py). Pref-gated (default ON), idempotent,
-    # never raises; applied exactly once per request, at this choke point.
-    from services.text_normalization import normalize_for_tts
-    text = normalize_for_tts(text, language)
-
-    # Expressive-TTS Spec 01: apply the user pronunciation dictionary + inline
-    # [[…]] one-off overrides to the text, here — AFTER `language` is fully
-    # resolved (a profile may fill it above) so per-language entries match the
-    # real render language, and BEFORE the text reaches either inference path
-    # (native VoiceStudio or a pluggable backend) and the chunk splitter. This is
-    # the single point user text → normalized text → model, so the transform
-    # covers generate for every engine. Pure text substitution → identical on
-    # mac/Win/Linux. A disabled pref or empty dictionary is a pass-through, so
-    # plain text stays byte-identical (#G5 backward-compat).
-    from core import prefs as _prefs
-    _pron_env = os.environ.get("OMNIVOICE_PRONUNCIATION")
-    if _pron_env is not None:
-        # Env wins (power-user override); "0"/"false"/"no"/"off" disable it.
-        _pron_enabled = _pron_env.strip().lower() not in ("0", "false", "no", "off", "")
-    else:
-        _pron_enabled = bool(_prefs.get("pronunciation_enabled", True))
-    if pronounce and _pron_enabled:
-        from services.pronunciation import apply_pronunciation, load_entries_from_db
-        try:
-            _pron_rows = load_entries_from_db()
-        except Exception:  # noqa: BLE001 — table missing / DB locked → no-op
-            _pron_rows = []
-        text = apply_pronunciation(text, _pron_rows, language)
-    else:
-        # Even with the dictionary off, inline [[…]] overrides are an explicit,
-        # in-text authoring choice → always honored (and never left as literal
-        # double-bracket text the model would mispronounce).
-        from services.pronunciation import apply_inline_overrides
-        text = apply_inline_overrides(text)
+    # Normalization, then the pronunciation dictionary: at this single choke
+    # point, after `language` is fully resolved and before either inference
+    # path and the chunk splitter (ordering rationale in
+    # services/synthesis_text.py). The render-time estimate prepares its text
+    # through the same function, so it plans the calls this render makes.
+    from services.synthesis_text import prepare_synthesis_text
+    text = prepare_synthesis_text(text, language, pronounce=pronounce)
 
     start_time = time.time()
 
@@ -1990,6 +1978,9 @@ async def generate_speech(
     }
     _remote_call = gpu_gateway.RemoteCall(
         engine=engine_id, operation=_REMOTE_OP, params=_remote_params,
+        # Render-time estimate: this take's end-to-end time on the worker is
+        # filed under these steps (services/render_remote.py).
+        timed={"num_step": render_timing.timing_steps(backend_cls, num_step), "speed": speed},
     )
 
     async def _render_on_worker(on_state=None):
@@ -2217,7 +2208,7 @@ async def generate_speech(
                     torch.manual_seed(used_seed + i)
                 if _backend is not None:
                     _lang = None if (language and language.lower() == "auto") else language
-                    raw = trace_call("synthesis", _backend.generate,
+                    raw = _timing.call(chunk_text, speed, ref_audio_path, _backend.generate,
                         chunk_text, duration=None, language=_lang,
                         ref_audio=ref_audio_path, ref_text=ref_text,
                         instruct=instruct, num_step=num_step,
@@ -2246,7 +2237,7 @@ async def generate_speech(
                     # Same cached-reference path as _run_inference: chunk 0 encodes
                     # the reference, chunks 1..N hit the cache instead of re-encoding.
                     from services.tts_backend import generate_with_cached_ref
-                    raw = trace_call("synthesis", generate_with_cached_ref,
+                    raw = _timing.call(chunk_text, speed, ref_audio_path, generate_with_cached_ref,
                         _model, ref_audio=ref_audio_path, ref_text=ref_text,
                         text=chunk_text, language=language, instruct=instruct,
                         duration=None, num_step=num_step,
@@ -2309,7 +2300,7 @@ async def generate_speech(
                                     layer_penalty_factor=layer_penalty_factor,
                                     position_temperature=position_temperature,
                                     class_temperature=class_temperature,
-                                    dropped_sink=_dropped_sink,
+                                    dropped_sink=_dropped_sink, timing=_timing,
                                 ),
                                 what="TTS generate",
                                 min_vram_gb=_engine_min_vram_gb,
@@ -2337,6 +2328,7 @@ async def generate_speech(
                                     layer_penalty_factor, position_temperature,
                                     class_temperature, used_seed, effect_preset,
                                     max_chunk_chars, crossfade_ms, dropped_sink=_dropped_sink,
+                                    timing=_timing,
                                 ),
                                 what="TTS generate",
                                 min_vram_gb=_engine_min_vram_gb,
@@ -2541,7 +2533,7 @@ async def generate_speech(
                     layer_penalty_factor=layer_penalty_factor,
                     position_temperature=position_temperature,
                     class_temperature=class_temperature,
-                    dropped_sink=_dropped_text,
+                    dropped_sink=_dropped_text, timing=_timing,
                 )
             else:
                 _local_render = functools.partial(
@@ -2551,6 +2543,7 @@ async def generate_speech(
                     postprocess_output, layer_penalty_factor, position_temperature,
                     class_temperature, used_seed, effect_preset,
                     max_chunk_chars, crossfade_ms, dropped_sink=_dropped_text,
+                    timing=_timing,
                 )
             audio_tensor = await _run_with_reference_lease(
                 ref_lease,

@@ -2041,7 +2041,24 @@
     "decode_failed": "Kod çözme başarısız oldu: {{message}}",
     "playback_failed": "Oynatma başarısız oldu: {{message}}",
     "audio_load_failed": "Ses yüklemesi başarısız oldu",
-    "unit_seconds": "s"
+    "unit_seconds": "s",
+    "presets_label": "Uzunluk",
+    "preset_seconds": "{{seconds}} sn",
+    "snap_label": "Sessizliğe hizala",
+    "fit_best": "İyi uzunluk",
+    "fit_ok": "{{min}} ile {{max}} sn arası en iyi klonlanır",
+    "fit_short": "{{seconds}} sn altında: daha fazla konuşma ekleyin",
+    "fit_long": "{{max}} sn üstünde: kısaltın",
+    "length_seconds": "{{length}} sn",
+    "fine_tune": "İnce ayar",
+    "of_total": "toplam {{seconds}} sn",
+    "keys_drag": "Seçmek için dalga formu üzerinde sürükleyin",
+    "key_play": "oynat veya duraklat",
+    "key_length": "uzunluğu ayarla",
+    "key_confirm": "onayla",
+    "key_cancel": "iptal",
+    "key_zoom": "yakınlaştır veya uzaklaştır",
+    "key_fit": "tümünü veya seçimi sığdır"
   },
   "voice_profile": {
     "persona_export": "Kişiyi dışa aktar",
@@ -2428,7 +2445,14 @@
     "converting": "Dönüştürülüyor…",
     "transcript": "Duyulan metin",
     "result_kicker": "Dönüştürülen kayıt",
-    "need_source_and_voice": "Önce bir kaynak klip ekleyin ve hedef ses seçin."
+    "need_source_and_voice": "Önce bir kaynak klip ekleyin ve hedef ses seçin.",
+    "keep_delivery": "Konuşma tarzımı koru (RVC)",
+    "keep_delivery_hint": "Zamanlamanı, perdeni ve duygunu korur, yalnızca sesi değiştirir. {{target}} üzerinde çalışır.",
+    "keep_delivery_training": "Model eğitiliyor: {{target}} bu sesin modeline henüz sahip değil, bu yüzden Dönüştür kelimeleri yeniden okur.",
+    "keep_delivery_needs_worker": "Konuşma tarzını korumak, bu sesin modeline sahip bir GPU çalışanında çalışır. Hesaplama menüsünden seç.",
+    "keep_delivery_no_model": "Yalnızca eğitilmiş modeli olan sesler konuşma tarzını koruyabilir. Bu ses kelimeleri yeniden okur.",
+    "model_training": "model eğitiliyor",
+    "keeps_delivery": "konuşma tarzını korur"
   },
   "glossary": {
     "title": "Sözlük",
@@ -3197,5 +3221,31 @@
     "addingVoice": "Ses ekleniyor…",
     "engineDefault": "Motor varsayılanı",
     "preview": "Sesi önizle"
+  },
+  "referenceTrim": {
+    "title": "Klonlanacak bölümü seçin",
+    "description": "Sesin istediğiniz gibi çıktığı 8 ile 15 saniyeyi seçin. Klon, bu saniyelerin nasıl söylendiğini kopyalar.",
+    "limit": "En fazla {{max}} saniye kullanın.",
+    "use": "Bu bölümü kullan",
+    "trim": "Kırp",
+    "input_too_long": "{{minutes}} dk burada açmak için çok uzun. {{max}} dk altında bir kayıt kullanın.",
+    "not_kept": "Klip eklenmedi. Eklemek için en fazla {{max}} saniyesini seçin."
+  },
+  "renderEstimate": {
+    "about": "Oluşturma yaklaşık {{time}}",
+    "roughly": "Oluşturma kabaca {{time}}",
+    "cold": "Tahmin, bu bilgisayarda birkaç oluşturmadan sonra görünür",
+    "left": "Yaklaşık {{time}} kaldı",
+    "finishing": "Tamamlanıyor",
+    "range": "Bu bilgisayarda genellikle {{low}} ile {{high}} arası",
+    "rough_hint": "Başka kalite ayarlarıyla yapılan oluşturmalardan hesaplandı. Bu ayarlarla bir oluşturmadan sonra kesinleşir.",
+    "inline_about": "oluşturma yaklaşık {{time}}",
+    "inline_roughly": "oluşturma kabaca {{time}}",
+    "inline_cold": "oluşturma süresi, bu bilgisayarda birkaç oluşturmadan sonra görünür",
+    "range_on": "{{worker}} üzerinde genellikle {{low}} ile {{high}} arası",
+    "cold_on": "Tahmin, {{worker}} üzerinde birkaç oluşturmadan sonra görünür",
+    "inline_cold_on": "oluşturma süresi, {{worker}} üzerinde birkaç oluşturmadan sonra görünür",
+    "offline": "{{worker}} çevrimdışı",
+    "unavailable": "{{worker}} şu anda oluşturma yapamıyor"
   }
 }

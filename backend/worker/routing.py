@@ -42,9 +42,10 @@ producer for it — so ``decide(op=...)`` answers for the surface the user is
 looking at rather than for the machine, and the badge cannot read
 "gpu2 ● ready" on a tab whose work is 100% local.
 
-Speech synthesis, chapter-at-a-time audiobook and Stories rendering, and
-coarse ``dub_segments`` synthesis have remote producers. Dub assembly, ASR,
-diarization, translation and RVC remain local. Dictation is
+Speech synthesis, chapter-at-a-time audiobook and Stories rendering,
+coarse ``dub_segments`` synthesis and Convert's delivery-keeping (RVC) method
+have remote producers. Dub assembly, ASR, diarization, translation and the
+dub's optional RVC post-process remain local. Dictation is
 intentionally local regardless of the selected target because its latency is
 the feature.
 """
@@ -77,6 +78,7 @@ REMOTE_OPERATIONS = frozenset(
         "batch",
         "batch_segments",
         "clone",
+        "convert",
         "dub",
         "dub_segments",
         "longform",
@@ -89,6 +91,7 @@ REMOTE_OPERATIONS = frozenset(
 _OP_LABELS = {
     "tts": "speech synthesis",
     "clone": "voice cloning",
+    "convert": "voice conversion",
     "batch": "batch dubbing",
     "batch_segments": "batch dubbing",
     "dub": "dubbing",

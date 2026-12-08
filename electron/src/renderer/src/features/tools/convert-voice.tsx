@@ -14,10 +14,12 @@ import { WaveformPlayer } from '@/components/waveform-player';
 import { useEngines } from '@/hooks/use-engines';
 import { useProfiles } from '@/hooks/use-profiles';
 import { useRecording } from '@/hooks/use-recording';
+import { useConvertVoices } from '@/hooks/use-convert-voices';
 import { ApiError, apiPath, describeError } from '@/lib/api/client';
-import { convertSpeech, type ConvertResult } from '@/lib/api/convert';
+import { convertSpeech, type ConvertMode, type ConvertResult } from '@/lib/api/convert';
 import { queryKeys } from '@/lib/query';
 import { beginAppActivity } from '@/lib/app-activity';
+import { KeepDeliverySwitch, KeepDeliveryTag, keepDeliveryState } from './keep-delivery';
 
 export function ConvertVoice() {
   const { t } = useTranslation();
@@ -25,9 +27,13 @@ export function ConvertVoice() {
   const engines = useEngines();
   const canClone = engines.activeTtsReady && engines.activeTts?.supports_cloning === true;
   const client = useQueryClient();
-  const { file, voice, search, match, result } = useConversion();
+  const { file, voice, search, match, keep, result } = useConversion();
   const setFile = (value: File | null) => setConversion('file', value);
-  const setVoice = (value: string) => setConversion('voice', value);
+  const setVoice = (value: string) => {
+    setConversion('voice', value);
+    // A new voice starts from its own default: keep delivery when it can.
+    setConversion('keep', null);
+  };
   const setSearch = (value: string) => setConversion('search', value);
   const setMatch = (value: boolean) => setConversion('match', value);
   const setResult = (value: ConvertResult | null) => setConversion('result', value);
@@ -67,19 +73,27 @@ export function ConvertVoice() {
   }, [file]);
   useEffect(() => () => request.current?.abort(), []);
   const voices = (profiles.data ?? []).filter((p) => p.kind === 'clone' && p.ref_audio_path);
-  const valid = canClone && file && voices.some((p) => p.id === voice) && !recordingBusy;
+  const rvc = useConvertVoices();
+  const links = new Map((rvc.data?.voices ?? []).map((link) => [link.profileId, link]));
+  const keepState = keepDeliveryState(links.get(voice), rvc.data);
+  // RVC runs on the worker that holds the voice's model: it needs no local
+  // cloning engine, and it is the default whenever it can run.
+  const keepDelivery = keepState === 'ready' && (keep ?? true);
+  const mode: ConvertMode = keepDelivery ? 'rvc' : 'asr';
+  const valid =
+    (keepDelivery || canClone) && file && voices.some((p) => p.id === voice) && !recordingBusy;
   const run = async () => {
     if (!valid || request.current) return;
     const controller = new AbortController();
     request.current = controller;
-    const finishTranscription = beginAppActivity('transcription');
+    const finishTranscription = keepDelivery ? () => {} : beginAppActivity('transcription');
     const finishSynthesis = beginAppActivity('synthesis');
     setBusy(true);
     setError('');
     setNeedsModel(false);
     setResult(null);
     try {
-      const converted = await convertSpeech(file, voice, match, controller.signal);
+      const converted = await convertSpeech(file, voice, match, controller.signal, mode);
       if (!controller.signal.aborted) {
         setResult(converted);
         void client.invalidateQueries({ queryKey: queryKeys.history });
@@ -193,6 +207,7 @@ export function ConvertVoice() {
               >
                 <ProfileAvatar name={p.name} imageUrl={p.image_url} className="size-6" />
                 {p.name}
+                <KeepDeliveryTag link={links.get(p.id)} />
               </Button>
             ))}
           {!voices.length && (
@@ -200,20 +215,34 @@ export function ConvertVoice() {
           )}
         </div>
       </section>
-      <div className="space-y-1">
-        <label className="flex items-center gap-3 text-sm">
-          <Switch
-            checked={match}
-            onCheckedChange={(value) => {
-              invalidate();
-              setMatch(value);
-            }}
-          />
-          {t('convert.match_duration')}
-        </label>
-        <p className="text-xs text-muted-foreground">{t('convert.match_duration_hint')}</p>
-      </div>
-      {engines.isError && !engines.data && !busy && (
+      {voice && voices.some((p) => p.id === voice) && (
+        <KeepDeliverySwitch
+          state={keepState}
+          checked={keepDelivery}
+          target={rvc.data?.target ?? ''}
+          onCheckedChange={(value) => {
+            invalidate();
+            setConversion('keep', value);
+          }}
+        />
+      )}
+      {/* A delivery-keeping take already has the source's length. */}
+      {!keepDelivery && (
+        <div className="space-y-1">
+          <label className="flex items-center gap-3 text-sm">
+            <Switch
+              checked={match}
+              onCheckedChange={(value) => {
+                invalidate();
+                setMatch(value);
+              }}
+            />
+            {t('convert.match_duration')}
+          </label>
+          <p className="text-xs text-muted-foreground">{t('convert.match_duration_hint')}</p>
+        </div>
+      )}
+      {!keepDelivery && engines.isError && !engines.data && !busy && (
         <div
           role="alert"
           className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
@@ -224,7 +253,7 @@ export function ConvertVoice() {
           </Button>
         </div>
       )}
-      {!canClone && !(engines.isError && !engines.data) && !busy && (
+      {!keepDelivery && !canClone && !(engines.isError && !engines.data) && !busy && (
         <div
           role="status"
           className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"
@@ -276,10 +305,12 @@ export function ConvertVoice() {
         <section className="space-y-3 border-t pt-4" aria-label={t('convert.result_kicker')}>
           <h3 className="text-sm font-medium">{t('convert.result_kicker')}</h3>
           <WaveformPlayer src={apiPath(result.audio_url)} source="convert-result" height={40} />
-          <p className="text-sm">
-            <span className="text-muted-foreground">{t('convert.transcript')}: </span>
-            {result.text}
-          </p>
+          {result.text && (
+            <p className="text-sm">
+              <span className="text-muted-foreground">{t('convert.transcript')}: </span>
+              {result.text}
+            </p>
+          )}
         </section>
       )}
     </div>

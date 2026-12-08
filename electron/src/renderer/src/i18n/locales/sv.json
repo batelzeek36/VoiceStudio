@@ -2041,7 +2041,24 @@
     "decode_failed": "Avkodning misslyckades: {{message}}",
     "playback_failed": "Uppspelningen misslyckades: {{message}}",
     "audio_load_failed": "Ljudladdning misslyckades",
-    "unit_seconds": "s"
+    "unit_seconds": "s",
+    "presets_label": "Längd",
+    "preset_seconds": "{{seconds}} s",
+    "snap_label": "Fäst vid tystnad",
+    "fit_best": "Bra längd",
+    "fit_ok": "{{min}} till {{max}} s klonas bäst",
+    "fit_short": "Under {{seconds}} s: lägg till mer tal",
+    "fit_long": "Över {{max}} s: korta ner",
+    "length_seconds": "{{length}} s",
+    "fine_tune": "Finjustera",
+    "of_total": "av {{seconds}} s",
+    "keys_drag": "Dra på vågformen för att markera",
+    "key_play": "spela eller pausa",
+    "key_length": "ange längd",
+    "key_confirm": "bekräfta",
+    "key_cancel": "avbryt",
+    "key_zoom": "zooma in eller ut",
+    "key_fit": "anpassa allt eller markeringen"
   },
   "voice_profile": {
     "persona_export": "Exportera persona",
@@ -2428,7 +2445,14 @@
     "converting": "Konverterar…",
     "transcript": "Vad som hördes",
     "result_kicker": "Konverterad tagning",
-    "need_source_and_voice": "Lägg först till ett källklipp och välj en målröst."
+    "need_source_and_voice": "Lägg först till ett källklipp och välj en målröst.",
+    "keep_delivery": "Behåll mitt sätt att tala (RVC)",
+    "keep_delivery_hint": "Behåller din timing, tonhöjd och känsla och byter bara röst. Körs på {{target}}.",
+    "keep_delivery_training": "Modellen tränas: {{target}} har inte den här röstens modell än, så Konvertera läser om orden.",
+    "keep_delivery_needs_worker": "Att behålla ditt sätt att tala körs på en GPU-worker som har den här röstens modell. Välj den i Beräkning-menyn.",
+    "keep_delivery_no_model": "Bara röster med en tränad modell kan behålla ditt sätt att tala. Den här läser om orden.",
+    "model_training": "modellen tränas",
+    "keeps_delivery": "behåller talsättet"
   },
   "glossary": {
     "title": "Ordlista",
@@ -3197,5 +3221,31 @@
     "addingVoice": "Lägger till röst…",
     "engineDefault": "Standard för motor",
     "preview": "Förhandsgranska röst"
+  },
+  "referenceTrim": {
+    "title": "Välj avsnittet som ska klonas",
+    "description": "Välj 8 till 15 sekunder där rösten låter som du vill. Klonen kopierar hur de sekunderna sägs.",
+    "limit": "Använd upp till {{max}} sekunder.",
+    "use": "Använd det här avsnittet",
+    "trim": "Trimma",
+    "input_too_long": "{{minutes}} min är för långt för att öppna här. Använd en inspelning under {{max}} min.",
+    "not_kept": "Klippet lades inte till. Välj upp till {{max}} sekunder av det för att lägga till det."
+  },
+  "renderEstimate": {
+    "about": "Cirka {{time}} att rendera",
+    "roughly": "Ungefär {{time}} att rendera",
+    "cold": "Uppskattningen visas efter några renderingar på den här datorn",
+    "left": "Cirka {{time}} kvar",
+    "finishing": "Slutför",
+    "range": "Oftast {{low}} till {{high}} på den här datorn",
+    "rough_hint": "Beräknad från renderingar med andra kvalitetsinställningar. Den blir exakt efter en rendering med de här inställningarna.",
+    "inline_about": "rendering cirka {{time}}",
+    "inline_roughly": "rendering ungefär {{time}}",
+    "inline_cold": "renderingstiden visas efter några renderingar på den här datorn",
+    "range_on": "Oftast {{low}} till {{high}} på {{worker}}",
+    "cold_on": "Uppskattningen visas efter några renderingar på {{worker}}",
+    "inline_cold_on": "renderingstiden visas efter några renderingar på {{worker}}",
+    "offline": "{{worker}} är offline",
+    "unavailable": "{{worker}} kan inte rendera just nu"
   }
 }

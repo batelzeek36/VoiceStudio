@@ -22,6 +22,7 @@ export const queryClient = new QueryClient({
 export const queryKeys = {
   profiles: ['profiles'] as const,
   history: ['history'] as const,
+  convertVoices: ['convert', 'voices'] as const,
   engines: ['engines'] as const,
   systemInfo: ['system', 'info'] as const,
 };

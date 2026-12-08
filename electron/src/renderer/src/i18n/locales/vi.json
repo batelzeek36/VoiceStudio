@@ -2041,7 +2041,24 @@
     "decode_failed": "Giải mã không thành công: {{message}}",
     "playback_failed": "Phát lại không thành công: {{message}}",
     "audio_load_failed": "Tải âm thanh không thành công",
-    "unit_seconds": "s"
+    "unit_seconds": "s",
+    "presets_label": "Độ dài",
+    "preset_seconds": "{{seconds}} giây",
+    "snap_label": "Bắt vào khoảng lặng",
+    "fit_best": "Độ dài tốt",
+    "fit_ok": "{{min}} đến {{max}} giây nhân bản tốt nhất",
+    "fit_short": "Dưới {{seconds}} giây: thêm giọng nói",
+    "fit_long": "Trên {{max}} giây: rút ngắn lại",
+    "length_seconds": "{{length}} giây",
+    "fine_tune": "Tinh chỉnh",
+    "of_total": "trên {{seconds}} giây",
+    "keys_drag": "Kéo trên dạng sóng để chọn",
+    "key_play": "phát hoặc tạm dừng",
+    "key_length": "đặt độ dài",
+    "key_confirm": "xác nhận",
+    "key_cancel": "hủy",
+    "key_zoom": "phóng to hoặc thu nhỏ",
+    "key_fit": "vừa toàn bộ hoặc vùng chọn"
   },
   "voice_profile": {
     "persona_export": "Xuất khẩu nhân vật",
@@ -2428,7 +2445,14 @@
     "converting": "Đang chuyển đổi…",
     "transcript": "Nội dung nghe được",
     "result_kicker": "Bản thu đã chuyển đổi",
-    "need_source_and_voice": "Hãy thêm clip nguồn và chọn giọng đích trước."
+    "need_source_and_voice": "Hãy thêm clip nguồn và chọn giọng đích trước.",
+    "keep_delivery": "Giữ cách nói của tôi (RVC)",
+    "keep_delivery_hint": "Giữ nhịp, cao độ và cảm xúc của bạn, chỉ đổi giọng. Chạy trên {{target}}.",
+    "keep_delivery_training": "Mô hình đang huấn luyện: {{target}} chưa có mô hình của giọng này nên Chuyển đổi sẽ đọc lại lời.",
+    "keep_delivery_needs_worker": "Giữ cách nói chạy trên máy GPU có mô hình của giọng này. Chọn máy đó trong menu Tính toán.",
+    "keep_delivery_no_model": "Chỉ những giọng có mô hình đã huấn luyện mới giữ được cách nói của bạn. Giọng này sẽ đọc lại lời.",
+    "model_training": "mô hình đang huấn luyện",
+    "keeps_delivery": "giữ cách nói"
   },
   "glossary": {
     "title": "Thuật ngữ",
@@ -3197,5 +3221,31 @@
     "addingVoice": "Đang thêm giọng nói…",
     "engineDefault": "Mặc định công cụ",
     "preview": "Xem trước giọng nói"
+  },
+  "referenceTrim": {
+    "title": "Chọn đoạn để nhân bản",
+    "description": "Chọn 8 đến 15 giây khi giọng nói nghe đúng như bạn muốn. Bản nhân bản sao chép cách những giây đó được nói.",
+    "limit": "Dùng tối đa {{max}} giây.",
+    "use": "Dùng đoạn này",
+    "trim": "Cắt",
+    "input_too_long": "{{minutes}} phút là quá dài để mở ở đây. Hãy dùng bản ghi dưới {{max}} phút.",
+    "not_kept": "Chưa thêm clip. Chọn tối đa {{max}} giây của clip để thêm."
+  },
+  "renderEstimate": {
+    "about": "Kết xuất khoảng {{time}}",
+    "roughly": "Kết xuất ước chừng {{time}}",
+    "cold": "Ước tính sẽ xuất hiện sau vài lần kết xuất trên máy này",
+    "left": "Còn khoảng {{time}}",
+    "finishing": "Đang hoàn tất",
+    "range": "Thường từ {{low}} đến {{high}} trên máy này",
+    "rough_hint": "Quy đổi từ các lần kết xuất với cài đặt chất lượng khác. Sẽ chính xác sau một lần kết xuất với cài đặt này.",
+    "inline_about": "kết xuất khoảng {{time}}",
+    "inline_roughly": "kết xuất ước chừng {{time}}",
+    "inline_cold": "thời gian kết xuất sẽ xuất hiện sau vài lần kết xuất trên máy này",
+    "range_on": "Thường từ {{low}} đến {{high}} trên {{worker}}",
+    "cold_on": "Ước tính sẽ xuất hiện sau vài lần kết xuất trên {{worker}}",
+    "inline_cold_on": "thời gian kết xuất sẽ xuất hiện sau vài lần kết xuất trên {{worker}}",
+    "offline": "{{worker}} đang ngoại tuyến",
+    "unavailable": "{{worker}} hiện không thể kết xuất"
   }
 }

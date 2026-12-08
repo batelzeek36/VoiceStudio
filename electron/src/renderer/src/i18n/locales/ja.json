@@ -2041,7 +2041,24 @@
     "decode_failed": "デコードに失敗しました: {{message}}",
     "playback_failed": "再生に失敗しました: {{message}}",
     "audio_load_failed": "オーディオのロードに失敗しました",
-    "unit_seconds": "s"
+    "unit_seconds": "s",
+    "presets_label": "長さ",
+    "preset_seconds": "{{seconds}} 秒",
+    "snap_label": "無音に吸着",
+    "fit_best": "ちょうどよい長さ",
+    "fit_ok": "{{min}} から {{max}} 秒が最もよくクローンできます",
+    "fit_short": "{{seconds}} 秒未満: もっと話し声を含めてください",
+    "fit_long": "{{max}} 秒超: 短くしてください",
+    "length_seconds": "{{length}} 秒",
+    "fine_tune": "微調整",
+    "of_total": "全体 {{seconds}} 秒",
+    "keys_drag": "波形をドラッグして選択",
+    "key_play": "再生または一時停止",
+    "key_length": "長さを設定",
+    "key_confirm": "確定",
+    "key_cancel": "キャンセル",
+    "key_zoom": "拡大または縮小",
+    "key_fit": "全体または選択範囲に合わせる"
   },
   "voice_profile": {
     "persona_export": "ペルソナのエクスポート",
@@ -2428,7 +2445,14 @@
     "converting": "変換中…",
     "transcript": "聞き取った内容",
     "result_kicker": "変換されたテイク",
-    "need_source_and_voice": "先にソースクリップを追加し、変換先の声を選んでください。"
+    "need_source_and_voice": "先にソースクリップを追加し、変換先の声を選んでください。",
+    "keep_delivery": "話し方をそのまま残す (RVC)",
+    "keep_delivery_hint": "タイミング、ピッチ、感情はそのままで、声だけを変えます。{{target}} で実行します。",
+    "keep_delivery_training": "モデルを学習中: {{target}} にはまだこの声のモデルがないため、変換は言葉を読み直します。",
+    "keep_delivery_needs_worker": "話し方を残す変換は、この声のモデルがある GPU ワーカーで実行します。計算メニューで選んでください。",
+    "keep_delivery_no_model": "話し方を残せるのは学習済みモデルがある声だけです。この声は言葉を読み直します。",
+    "model_training": "モデル学習中",
+    "keeps_delivery": "話し方を保持"
   },
   "glossary": {
     "title": "用語集",
@@ -3197,5 +3221,31 @@
     "addingVoice": "音声を追加中…",
     "engineDefault": "エンジンのデフォルト",
     "preview": "プレビュー音声"
+  },
+  "referenceTrim": {
+    "title": "クローンする箇所を選択",
+    "description": "声が思いどおりに聞こえる 8 から 15 秒を選んでください。クローンはその秒数の話し方をそのまま写します。",
+    "limit": "最大 {{max}} 秒まで使えます。",
+    "use": "この箇所を使う",
+    "trim": "トリミング",
+    "input_too_long": "{{minutes}} 分はここで開くには長すぎます。{{max}} 分未満の録音を使ってください。",
+    "not_kept": "クリップは追加されていません。追加するには最大 {{max}} 秒を選んでください。"
+  },
+  "renderEstimate": {
+    "about": "レンダリングは約 {{time}}",
+    "roughly": "レンダリングはおよそ {{time}}",
+    "cold": "このマシンで何度かレンダリングすると見積もりが表示されます",
+    "left": "残り約 {{time}}",
+    "finishing": "仕上げ中",
+    "range": "このマシンでは通常 {{low}}〜{{high}}",
+    "rough_hint": "他の品質設定でのレンダリングから換算した値です。この設定で一度レンダリングすると正確になります。",
+    "inline_about": "レンダリング約 {{time}}",
+    "inline_roughly": "レンダリングおよそ {{time}}",
+    "inline_cold": "レンダリング時間はこのマシンで何度かレンダリングした後に表示されます",
+    "range_on": "{{worker}} では通常 {{low}}〜{{high}}",
+    "cold_on": "{{worker}} で何度かレンダリングすると見積もりが表示されます",
+    "inline_cold_on": "レンダリング時間は {{worker}} で何度かレンダリングした後に表示されます",
+    "offline": "{{worker}} はオフラインです",
+    "unavailable": "{{worker}} は現在レンダリングできません"
   }
 }

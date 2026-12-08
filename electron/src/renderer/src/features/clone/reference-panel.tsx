@@ -13,6 +13,7 @@ import {
   MicIcon,
   PencilIcon,
   SaveIcon,
+  ScissorsIcon,
   XIcon,
 } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
@@ -30,7 +31,9 @@ import { setCloneSetting, useCloneSetting } from '@/lib/store/clone-settings';
 import { selectCloneProfile, setReferenceFile, useReference } from '@/lib/store/reference';
 import { setWorkspace } from '@/lib/store/workspace';
 import { cn } from '@/lib/utils';
+import { REF_TEXT_MAX_SECONDS } from '@/lib/api/generate';
 import { ReferenceSourcePicker, ReferenceUsageNote } from './reference-input';
+import { ReferenceTrimDialog, reopenSession, type ReferenceTrimSession } from './reference-trim';
 
 interface SaveProfileFormProps {
   metadata?: { refText: string; instruct: string; language: string; seed: number | null };
@@ -308,6 +311,17 @@ export function ReferencePanel({
   const profiles = useProfiles();
   const selectedProfileId = useCloneSetting('selectedProfileId');
   const [saving, setSaving] = useState(false);
+  // The clip in the trimmer: an over-long pick (opened automatically) or the
+  // accepted reference (opened from its Trim button, on the whole original
+  // recording with the last cut preselected). Only what the trimmer confirms
+  // ever becomes the reference.
+  const [trimming, setTrimming] = useState<ReferenceTrimSession | null>(null);
+  const requestTrim = (clip: File) =>
+    setTrimming({ source: clip, name: clip.name, initialRange: null, required: true });
+  const cancelTrim = () => {
+    if (trimming?.required) toast(t('referenceTrim.not_kept', { max: REF_TEXT_MAX_SECONDS }));
+    setTrimming(null);
+  };
 
   const profile =
     !setup && selectedProfileId
@@ -329,7 +343,7 @@ export function ReferencePanel({
           </div>
         </div>
 
-        {!hasReference ? <ReferenceSourcePicker /> : null}
+        {!hasReference ? <ReferenceSourcePicker onTrim={requestTrim} /> : null}
 
         {file ? (
           <div className="flex flex-col gap-2 rounded-lg bg-muted/30 p-3">
@@ -341,6 +355,14 @@ export function ReferencePanel({
                   {t('clone.duration_seconds', { seconds: reference.durationSeconds.toFixed(1) })}
                 </span>
               ) : null}
+              <Button
+                variant="ghost"
+                size="xs"
+                onClick={() => setTrimming(reopenSession(file, reference.origin))}
+              >
+                <ScissorsIcon data-icon="inline-start" />
+                {t('referenceTrim.trim')}
+              </Button>
               <Button
                 variant="ghost"
                 size="xs"
@@ -406,6 +428,24 @@ export function ReferencePanel({
               </Button>
             </div>
           )
+        ) : null}
+
+        {trimming ? (
+          <ReferenceTrimDialog
+            source={trimming.source}
+            name={trimming.name}
+            initialRange={trimming.initialRange}
+            onTrimmed={(trimmed, seconds, range) => {
+              setTrimming(null);
+              void setReferenceFile(trimmed, seconds, {
+                source: trimming.source,
+                name: trimming.name,
+                start: range.start,
+                end: range.end,
+              });
+            }}
+            onCancel={cancelTrim}
+          />
         ) : null}
       </CardContent>
     </Card>
