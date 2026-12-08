@@ -199,6 +199,20 @@ fallback is reported once. ASR, diarization and translation also remain local. D
 runs here, deliberately and permanently, because there latency *is* the
 feature. The remaining operations are being ported one at a time.
 
+**Voice conversion that keeps your delivery (RVC).** Tools > Convert can keep
+the source's timing, pitch contour and emotion and change only the voice, using
+an RVC model trained on the target voice. Those models live on the worker, so
+this method is remote only: with no worker selected, or one that lacks the
+voice's model, Convert says so and offers the re-read method instead of
+silently rendering something else. A worker offers it only when it is set up
+for it (the three `OMNIVOICE_RVC_*` variables below); it then advertises one
+`rvc:<model>` per model folder. The app links a voice profile to a model by
+name (`PUT /convert/voices/{profile_id}` with `{"model": "...", "pitch": -0.9}`;
+`GET /convert/voices` lists the links and whether the current worker has each
+model). Without a fixed `pitch`, the transpose is derived per conversion from
+the source's and the voice's reference sample's median pitch, clamped to
+−12…+6 semitones.
+
 ### Voice identity parity
 
 For TTS, the worker receives the complete local rendering contract: the voice
@@ -340,6 +354,9 @@ new code.
 | `OMNIVOICE_WORKER_MODE` | `1` on the worker machine — overrides the in-app switch |
 | `OMNIVOICE_WORKER_TOKEN` | Join code, consumed on first successful enrollment; a persisted container value is ignored on later restarts |
 | `OMNIVOICE_WORKER_ENDPOINT` | Control plane to dial when no code is being redeemed; normally remembered from the code |
+| `OMNIVOICE_RVC_PYTHON` | Worker only: the Python interpreter of an [Applio](https://github.com/IAHispano/Applio) install, which runs delivery-keeping conversions as a subprocess |
+| `OMNIVOICE_RVC_APPLIO_DIR` | Worker only: that Applio checkout |
+| `OMNIVOICE_RVC_MODELS_DIR` | Worker only: one folder per RVC model, each holding `model.pth` and optionally `model.index`; the folder name is the model's name. All three must resolve before the worker offers `convert` |
 
 `OMNIVOICE_ENGINE_IDLE_UNLOAD_SECONDS` and `OMNIVOICE_IDLE_SWEEP_SECONDS` exist
 so the ten-minute unload can be watched in a minute while testing — set them

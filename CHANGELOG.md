@@ -14,7 +14,8 @@ metadata and the backend fallback mirror it. Archived Tauri manifests stay froze
 
 ### Added
 
-- Reference trimmer in Voice Clone: a clip over 20 s opens the trimmer automatically and a shorter clip offers Trim; length presets (10/15/20 s, keys 1/2/3) keep the start and set the length, the selection plays and loops on the waveform itself, cuts snap into pauses, Trim reopens the whole recording on the last cut, and only the trimmed WAV becomes the reference and is transcribed. The same trimmer also cuts a saved voice's stored reference or its replacement in Edit voice.
+- Reference trimmer in Voice Clone: clips over 20 s open it automatically; 10/15/20 s presets (keys 1/2/3), the selection loops on the waveform, cuts snap into pauses, and only the trimmed WAV becomes the reference. Edit voice uses it for a saved voice's reference too.
+- Keep my delivery (RVC) in Tools > Convert: for a voice with a trained RVC model on a remote GPU worker, the take keeps your timing, pitch and emotion and changes only the voice; other voices still re-read the words
 
 ### Changed
 

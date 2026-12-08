@@ -25,6 +25,15 @@ from an MP4 fixture. No system-wide binary or application version was changed.
 
 Custom FFmpeg/FFprobe executables can be selected from Media tools in the desktop app. The native picker validates the selected executable with `-version`, then issues the same one-use path capability used by Tauri in the backend-advertised data directory. Cancelling leaves the current tool unchanged. Browser-only sessions do not expose the native picker.
 
+Tools > Convert has two methods. By default it recognizes the words in the source clip and
+re-reads them in the target voice with the active cloning engine (optionally stretched to the
+source's length). For a voice with a trained RVC model on a connected GPU worker, **Keep my
+delivery (RVC)** is on by default: the take keeps the source's timing, pitch contour and emotion
+and only the voice changes, so there is no transcript and no stretch, and no local cloning engine
+is needed. A voice whose model is not on the selected worker yet reads "model training" and
+converts by re-reading; voices without a model always re-read. Worker setup and the linking API
+are in [remote workers](remote-workers.md#what-runs-remotely).
+
 The live Windows conversion smoke now exercises the complete Tools > Convert path with the selected
 Faster-Whisper and OmniVoice engines: upload, ASR, saved-profile conversion, returned waveform and
 Vidstack playback-clock advancement. The fixture uses an existing clone profile and does not change

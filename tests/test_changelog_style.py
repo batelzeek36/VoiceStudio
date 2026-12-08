@@ -49,6 +49,11 @@ _REF_ALLOWLIST = (
     "Remote workers** sends individual jobs to GPUs",
     # owner-requested workspace promotion (engines + model store out of Settings), no issue
     "Model Catalogue** — a workspace of its own",
+    # owner-directed fork work on the local 0.5.6 build line, no issue
+    "Reference trimmer in Voice Clone",
+    "Sortformer speaker diarisation reads as installed",
+    # owner-directed fork work (delivery-keeping Convert on a GPU worker), no issue
+    "Keep my delivery (RVC) in Tools > Convert",
 )
 
 _HEADING = re.compile(r"^## \[([^\]]+)\](?:\s*[—–-]\s*(.*))?$")
