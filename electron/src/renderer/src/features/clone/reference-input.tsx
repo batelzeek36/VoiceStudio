@@ -10,7 +10,7 @@ import { probeAudioDuration } from '@/lib/audio/probe';
 import { referenceUsageNote } from '@/lib/reference-usage';
 import { setReferenceFile } from '@/lib/store/reference';
 import { cn } from '@/lib/utils';
-import { decodeToMonoLowRate } from '../../../../../../frontend/src/utils/audioTrim';
+import { decodeToMonoLowRate } from '@shared/utils/audioTrim';
 
 const ACCEPT = 'audio/*,.mp3,.wav,.m4a,.flac,.ogg,.aac,.webm';
 const AUDIO_EXT = /\.(mp3|wav|m4a|flac|ogg|aac|webm)$/i;

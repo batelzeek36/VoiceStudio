@@ -1,4 +1,4 @@
-import { encodeWav, sliceToMono } from '../../../../../../frontend/src/utils/audioTrim';
+import { encodeWav, sliceToMono } from '@shared/utils/audioTrim';
 
 /** The gallery's ceiling; the clone reference trimmer passes its own. */
 export const DEFAULT_MAX_TRIM_SECONDS = 60;

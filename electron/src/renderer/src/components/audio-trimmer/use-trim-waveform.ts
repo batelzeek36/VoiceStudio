@@ -4,7 +4,7 @@ import Regions, { type Region } from 'wavesurfer.js/dist/plugins/regions.esm.js'
 import { apiFetch, describeError } from '@/lib/api/client';
 import { waveColors } from '@/components/waveform-player';
 import { createObjectUrl, revokeObjectUrl } from '@/lib/audio/object-url';
-import { decodeToMonoLowRate } from '../../../../../../frontend/src/utils/audioTrim';
+import { decodeToMonoLowRate } from '@shared/utils/audioTrim';
 import {
   clampRange,
   defaultWindow,
